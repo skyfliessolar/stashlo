@@ -1528,6 +1528,7 @@ function loadMerchant(){
   get("merchants","id=eq."+MID).then(d=>{
     MDATA=Array.isArray(d)&&d[0]?d[0]:{};
     checkRestriction();
+    var _ap=document.getElementById("await-approval");if(MDATA.id&&MDATA.approved===false&&!_ap){_ap=document.createElement("div");_ap.id="await-approval";_ap.setAttribute("role","status");_ap.style.cssText="background:#fef3c7;color:#78350f;padding:12px 16px;font-size:14px;font-weight:700;text-align:center";_ap.textContent="Your shop is waiting for approval. You can set it up now. Customers and loyalty points unlock once Stashlo approves you.";var _a=document.getElementById("app");_a.insertBefore(_ap,_a.firstChild);}else if(_ap&&MDATA.approved!==false)_ap.remove();
     txt("shop-name-top",MDATA.name||"My Shop");
     const sb=document.getElementById("shop-id-btn");if(sb)sb.textContent="📋 "+(MDATA.shop_id||"—");
     txt("loyalty-rule-text",fmtRule());txt("d-shopid",MDATA.shop_id||"—");
@@ -1611,7 +1612,7 @@ function processSale(){
     const cu=Array.isArray(d)&&d[0]?d[0]:{points:0,visit_count:0,total_spend:0,name:"Customer"};
     const newPts=(cu.points||0)+loy.pts;
     post("merchant_customers",{merchant_id:MID,phone,name:cu.name||"Customer",points:newPts,visit_count:(cu.visit_count||0)+1,total_spend:(cu.total_spend||0)+amount,last_updated:Date.now()},"merchant_id,phone");
-    pat("cards","user_id=not.is.null&merchant_id=eq."+MID+"&card_id=eq.local-"+MID,{points:newPts}).catch(()=>{});
+    if(cu.user_id)pat("cards","user_id=eq."+cu.user_id+"&card_id=eq.local-"+MID,{points:newPts}).catch(()=>{});
   }).catch(()=>{});
   post("transactions",{merchant_id:MID,phone,amount,points_added:loy.pts,type:"purchase",timestamp:Date.now()})
   .then(()=>{T("✅ Sale recorded! "+loy.desc,"success");document.getElementById("till-phone").value="";document.getElementById("till-amount").value="";loadAll()}).catch(()=>T("Sale failed","error"))
