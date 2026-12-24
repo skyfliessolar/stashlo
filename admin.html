@@ -1323,8 +1323,7 @@ function timeAgo(ts){ if(!ts)return 'never'; var s=Math.round((Date.now()-ts)/10
 function esc(s){return String(s||'').replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
 
 const SU='https://gcwevgaymahywqjorhnn.supabase.co',
-      SK='sb_publishable_Ow8CKO5ZFY_nOkjmqWUMeA_10jQkBe_',
-      SR='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdjd2V2Z2F5bWFoeXdxam9yaG5uIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3OTIzNjA2NywiZXhwIjoyMDk0ODEyMDY3fQ.w72URBw7g0TCP5y-TLcqLfiZNfjmaIAZ4M430Qb77E4';
+      SK='sb_publishable_Ow8CKO5ZFY_nOkjmqWUMeA_10jQkBe_';
 
 let TOK=null, UID=null, MERCHANTS=[], CUSTOMERS=[], ORDERS=[], STASH_PRODS=[], BROADCASTS=[], REWARDS=[], BILLING=[];
 let CUR_MERCH=null, CUR_CUST=null, CUR_PROD_ID=null, CUR_SUPPORT_ID=null, CUR_CHAT_ORDER=null;
@@ -1332,8 +1331,21 @@ let SUPPORT_POLL=null, CHAT_POLL=null, SUPPORT_LAST=0, CHAT_LAST=0;
 
 // ── SUPABASE HELPERS ──────────────────────────────────────
 const H=()=>({'apikey':SK,'Authorization':'Bearer '+(TOK||SK),'Content-Type':'application/json','Prefer':'return=representation'});
-const HS=()=>({'apikey':SR,'Authorization':'Bearer '+SR,'Content-Type':'application/json','Prefer':'return=representation'});
-const sget=(t,q)=>fetch(SU+'/rest/v1/'+t+'?select=*'+(q?'&'+q:''),{headers:HS()}).then(r=>r.json());
+const HS=()=>({'apikey':SK,'Authorization':'Bearer '+(TOK||SK),'Content-Type':'application/json','Prefer':'return=representation'});
+
+// Text from the database may have been typed by anyone. Make it unable to act as code before any screen shows it.
+function slClean(v,k){
+  if(typeof v==='string'){
+    if(/_url$|^logo$|^avatar/.test(k||''))return /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)[^\s"'<>`\\]*$/i.test(v)?v:'';
+    v=v.replace(/</g,'‹').replace(/>/g,'›');
+    return /^\s*[\[{]/.test(v)?v:v.replace(/"/g,'”').replace(/'/g,'’');
+  }
+  if(Array.isArray(v))return v.map(function(x){return slClean(x,k)});
+  if(v&&typeof v==='object'){var o={};Object.keys(v).forEach(function(q){o[q]=slClean(v[q],q)});return o}
+  return v;
+}
+const slSafe=(t,d)=>(t==='website_requests'||t==='app_settings')?d:slClean(d);
+const sget=(t,q)=>fetch(SU+'/rest/v1/'+t+'?select=*'+(q?'&'+q:''),{headers:HS()}).then(r=>r.json()).then(d=>slSafe(t,d));
 const spost=(t,d,c)=>fetch(SU+'/rest/v1/'+t+(c?'?on_conflict='+c:''),{method:'POST',headers:{...HS(),Prefer:c?'resolution=merge-duplicates,return=representation':'return=representation'},body:JSON.stringify(d)}).then(r=>r.json());
 const spat=(t,q,d)=>fetch(SU+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:{...HS(),'Prefer':'return=minimal'},body:JSON.stringify(d)}).then(r=>r.ok?r:r.json().then(e=>Promise.reject(e)));
 const sdel=(t,q)=>fetch(SU+'/rest/v1/'+t+'?'+q,{method:'DELETE',headers:HS()});
@@ -1403,7 +1415,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 window.addEventListener('load',()=>{
   setTimeout(()=>{
     const s=JSON.parse(localStorage.getItem('ad_s')||'null');
-    if(s&&s.tok&&s.uid&&s.exp>Date.now()){TOK=s.tok;UID=s.uid;showApp();}
+    if(s&&s.rtok){adminRefresh(s.rtok).then(showApp).catch(function(){logout();});}
     else{document.getElementById('splash').style.display='none';document.getElementById('auth').style.display='flex';}
   },900);
 });
@@ -1416,11 +1428,19 @@ function login(){
   .then(r=>r.json()).then(d=>{
     b.textContent='Sign in securely';b.disabled=false;
     if(!d.access_token){const er=document.getElementById('auth-error');er.textContent=d.error_description||'Invalid credentials';er.style.display='block';return}
-    TOK=d.access_token;UID=d.user.id;
-    localStorage.setItem('ad_s',JSON.stringify({tok:TOK,uid:UID,exp:Date.now()+(d.expires_in||3600)*1000}));
-    showApp();
+    adminSession(d).then(showApp).catch(function(x){TOK=null;localStorage.removeItem('ad_s');const er=document.getElementById('auth-error');er.textContent=(x&&x.message)||'Sign in failed';er.style.display='block';});
   }).catch(()=>{b.textContent='Sign in securely';b.disabled=false;const er=document.getElementById('auth-error');er.textContent='Connection error';er.style.display='block'})
 }
+function adminSession(d){
+  // The database decides who is an admin. This page holds no master key.
+  return fetch(SU+'/rest/v1/rpc/is_admin',{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+d.access_token,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(function(ok){
+    if(ok!==true)throw new Error('This account is not a Stashlo admin.');
+    TOK=d.access_token;UID=d.user.id;
+    localStorage.setItem('ad_s',JSON.stringify({rtok:d.refresh_token}));
+    clearTimeout(window._ADR);window._ADR=setTimeout(function(){adminRefresh(d.refresh_token).catch(function(){T('Your sign-in has expired. Please sign in again.','error');});},Math.max(60,(d.expires_in||3600)-120)*1000);
+  });
+}
+function adminRefresh(rt){return fetch(SU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})}).then(r=>r.json()).then(function(d){if(!d.access_token)throw new Error('expired');return adminSession(d);});}
 function logout(){localStorage.removeItem('ad_s');location.reload()}
 function showApp(){
   ['splash','auth'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
@@ -3790,5 +3810,460 @@ try{
 })();
 
 </script>
+<!-- ═══════════════ STASHLO ADMIN GODMODE v1 ═══════════════ -->
+<style>
+.gm-fab{position:fixed;right:16px;bottom:86px;z-index:900;width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;font-size:24px;box-shadow:0 8px 24px rgba(99,102,241,.45);cursor:pointer}
+.gm-fab .gm-bdg{position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:2px 6px;display:none}
+.gm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.gm-act{border:none;border-radius:12px;padding:12px 6px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#0f172a;line-height:1.3}
+.gm-act:active{transform:scale(.96)}
+.gm-act.red{background:#fee2e2;color:#991b1b}.gm-act.grn{background:#dcfce7;color:#166534}.gm-act.pur{background:#ede9fe;color:#5b21b6}.gm-act.blu{background:#e0f2fe;color:#075985}
+.gm-sec{font-size:13px;font-weight:800;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.gm-in{width:100%;padding:11px 12px;border:2px solid var(--bg2);border-radius:12px;font-size:14px;background:#fafafa;box-sizing:border-box}
+.gm-row{display:flex;gap:8px;align-items:center}
+.gm-msg{max-width:78%;border-radius:16px;padding:9px 13px;font-size:13px;line-height:1.45;box-shadow:0 1px 3px rgba(0,0,0,.08);word-wrap:break-word}
+.gm-inv-btns{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.gm-inv-btns button{border:none;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.gm-log{font-size:11px;padding:6px 0;border-bottom:1px solid var(--bg2);display:flex;justify-content:space-between;gap:8px}
+</style>
+
+<button class="gm-fab" onclick="gmOpenInbox()" title="Merchant messages">💬<span class="gm-bdg" id="gm-inbox-bdg">0</span></button>
+
+<!-- INVOICE EDIT -->
+<div class="modal" id="gmInvModal">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">✏️ Edit Invoice</div><button class="modal-close" onclick="closeModal('gmInvModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label class="field-label">Merchant</label><select id="gm-inv-merch" class="gm-in"></select></div>
+      <div class="field"><label class="field-label">Description</label><input id="gm-inv-desc" class="gm-in"></div>
+      <div class="field"><label class="field-label">Amount (£)</label><input id="gm-inv-amt" type="number" step="0.01" class="gm-in"></div>
+      <div class="field"><label class="field-label">Status</label>
+        <select id="gm-inv-status" class="gm-in"><option value="pending">⏳ Pending</option><option value="paid">✅ Paid</option><option value="void">🚫 Void (hidden from merchant)</option></select></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 14px"><input type="checkbox" id="gm-inv-notify" checked> Notify merchant about this change</label>
+      <button class="btn btn-purple" onclick="gmSaveInvoice()">💾 Save Changes</button>
+      <button class="btn btn-gray" onclick="closeModal('gmInvModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MERCHANT INBOX -->
+<div class="modal" id="gmInboxModal">
+  <div class="modal-box" style="max-height:92vh">
+    <div class="modal-header"><div class="modal-title">💬 Merchant Messages</div><button class="modal-close" onclick="closeModal('gmInboxModal')">✕</button></div>
+    <div class="modal-body">
+      <button class="btn btn-purple" onclick="gmBroadcast()">📣 Message ALL merchants</button>
+      <input class="gm-in" placeholder="🔍 Search merchant..." oninput="gmRenderInbox(this.value)" style="margin:6px 0 10px">
+      <div id="gm-inbox-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT WITH MERCHANT -->
+<div class="modal" id="gmChatModal">
+  <div class="modal-box" style="max-height:94vh;display:flex;flex-direction:column">
+    <div class="modal-header"><div class="modal-title" id="gm-chat-title">💬 Merchant</div><button class="modal-close" onclick="gmCloseChat()">✕</button></div>
+    <div id="gm-chat-msgs" style="flex:1;overflow-y:auto;padding:12px 16px;min-height:300px;max-height:60vh;background:var(--bg)"></div>
+    <div style="padding:10px 14px;border-top:1px solid var(--bg2);background:var(--white)">
+      <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px">
+        <button class="gm-act" style="white-space:nowrap;padding:6px 10px" onclick="gmQuick('Hi! This is Stashlo Support. How can we help?')">👋 Hello</button>
+        <button class="gm-act" style="white-space:nowrap;padding:6px 10px" onclick="gmQuick('We have raised a new invoice — please check Settings → Accounting.')">🧾 Invoice</button>
+        <button class="gm-act" style="white-space:nowrap;padding:6px 10px" onclick="gmQuick('We are connecting to your till now to check the issue.')">🕹 Connecting</button>
+        <button class="gm-act" style="white-space:nowrap;padding:6px 10px" onclick="gmQuick('This is now fixed. Please reload the app and let us know.')">✅ Fixed</button>
+      </div>
+      <div class="gm-row">
+        <input id="gm-chat-inp" class="gm-in" placeholder="Type a message..." onkeydown="if(event.key==='Enter')gmSendChat()">
+        <button class="btn btn-purple" style="width:auto;margin:0;padding:11px 16px" onclick="gmSendChat()">➤</button>
+      </div>
+      <div class="gm-row" style="margin-top:8px">
+        <button class="gm-act blu" style="flex:1" onclick="gmOpenRC(GM_CHAT_MID)">🕹 Remote control</button>
+        <button class="gm-act pur" style="flex:1" onclick="gmSendCmd(GM_CHAT_MID,'message',{text:(document.getElementById('gm-chat-inp').value||'Please check your messages from Stashlo Support')})">📢 Pop-up on till</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REMOTE CONTROL -->
+<div class="modal" id="gmRCModal">
+  <div class="modal-box" style="max-height:95vh">
+    <div style="position:sticky;top:0;background:var(--white);padding:16px 18px 12px;border-bottom:1px solid var(--bg2);z-index:2">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:17px;font-weight:800" id="gm-rc-title">🕹 Remote Control</div>
+          <div style="font-size:12px;color:var(--ink3)"><span id="gm-rc-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:5px"></span><span id="gm-rc-status">Connecting…</span></div></div>
+        <button onclick="gmCloseRC()" style="background:var(--bg);border:none;border-radius:10px;width:34px;height:34px;font-size:17px;cursor:pointer">✕</button>
+      </div>
+    </div>
+    <div style="padding:14px 18px 28px">
+      <div id="gm-rc-mirror"></div>
+
+      <div class="gm-sec"><span>📸 Screen</span><button class="gm-act blu" style="padding:6px 12px" onclick="gmScreenshot()">Take screenshot</button></div>
+      <div id="gm-rc-shot" style="font-size:12px;color:var(--ink3)">Captures what the till is showing right now.</div>
+
+      <div class="gm-sec">⚡ Till actions</div>
+      <div class="gm-grid">
+        <button class="gm-act pur" onclick="gmPromptCmd('message','Message to show on till screen:')">📢<br>Pop-up</button>
+        <button class="gm-act red" onclick="gmConfirmCmd('lock','Lock this till? Staff cannot use it until you unlock.',{text:'Till locked by Stashlo Support'})">🔒<br>Lock till</button>
+        <button class="gm-act grn" onclick="gmSendCmd(GM_RC_MID,'unlock')">🔓<br>Unlock</button>
+        <button class="gm-act" onclick="gmConfirmCmd('clear_basket','Clear the current basket on the till?')">🧺<br>Clear basket</button>
+        <button class="gm-act" onclick="gmSendCmd(GM_RC_MID,'sync_products')">📦<br>Resync products</button>
+        <button class="gm-act" onclick="gmSendCmd(GM_RC_MID,'reload')">🔄<br>Reload app</button>
+        <button class="gm-act" onclick="gmConfirmCmd('clear_cache','Clear app cache and reload? (fixes stuck versions)')">🧹<br>Clear cache</button>
+        <button class="gm-act red" onclick="gmConfirmCmd('logout','Force log out this merchant?')">🚪<br>Force logout</button>
+        <button class="gm-act" onclick="gmSendCmd(GM_RC_MID,'beep')">🔔<br>Ring till</button>
+      </div>
+
+      <div class="gm-sec">🖥 Full desktop control (AnyDesk / Zoho Assist)</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:8px;line-height:1.5">For full mouse &amp; keyboard control the till needs AnyDesk or Zoho Assist installed. Send a join link/session code and the merchant gets a one-tap pop-up.</div>
+      <div class="gm-row" style="margin-bottom:8px">
+        <select id="gm-rs-tool" class="gm-in" style="width:40%"><option value="AnyDesk">AnyDesk</option><option value="Zoho Assist">Zoho Assist</option><option value="TeamViewer">TeamViewer</option><option value="RustDesk">RustDesk</option></select>
+        <input id="gm-rs-code" class="gm-in" placeholder="Session code or join link">
+      </div>
+      <div class="gm-row">
+        <button class="gm-act blu" style="flex:1" onclick="gmSendRemoteSession()">📨 Send join request</button>
+        <button class="gm-act pur" style="flex:1" onclick="gmSendCmd(GM_RC_MID,'ask_remote_id')">🆔 Ask for their ID</button>
+      </div>
+      <div id="gm-rs-ids" style="font-size:12px;margin-top:8px"></div>
+
+      <div class="gm-sec"><span>🏷 Products (live edit)</span><button class="gm-act" style="padding:6px 12px" onclick="gmLoadRCProducts()">↻</button></div>
+      <input class="gm-in" placeholder="🔍 Search product..." oninput="gmRenderRCProducts(this.value)" style="margin-bottom:8px">
+      <div id="gm-rc-prods" style="max-height:320px;overflow-y:auto"></div>
+
+      <div class="gm-sec">📜 Command log</div>
+      <div id="gm-rc-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ GODMODE LOGIC ═══════════════ */
+var GM_MSGS=[], GM_CHAT_MID=null, GM_CHAT_POLL=null, GM_RC_MID=null, GM_RC_POLL=null, GM_RC_PRODS=[], GM_INBOX_POLL=null, GM_LAST_UNREAD=0;
+function gmEsc(s){return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});}
+function gmMerch(id){return (MERCHANTS||[]).find(function(m){return m.id===id;})||{};}
+function gmName(id){return gmMerch(id).name||'Merchant';}
+
+/* ─── 1. INVOICES: edit / void / delete / mark paid / resend ─── */
+var GM_INV_ID=null;
+renderBilling=function(){
+  var el=document.getElementById('billing-list');if(!el)return;
+  var live=BILLING.filter(function(b){return b.status!=='void';});
+  var total=live.reduce(function(a,b){return a+(parseFloat(b.amount)||0);},0);
+  txt('billing-total',total.toFixed(2));
+  if(!BILLING.length){el.innerHTML='<div class="empty"><div class="empty-ico">💰</div><div class="empty-txt">No billing records yet<br>Tap + Charge to add</div></div>';return;}
+  el.innerHTML=BILLING.map(function(b){
+    var st=b.status||'pending';
+    var col=st==='paid'?'var(--green)':st==='pending'?'var(--amber)':'#94a3b8';
+    var bc=st==='paid'?'b-green':st==='pending'?'b-amber':'b-red';
+    return '<div class="ic" style="border-left:4px solid '+col+';'+(st==='void'?'opacity:.55':'')+'">'
+      +'<div class="ic-row"><div>'
+      +'<div class="ic-name">'+gmEsc(b.merchant_name||'Merchant')+'</div>'
+      +'<div class="ic-sub">'+gmEsc(b.description||'Loyalty service')+'</div>'
+      +'<div class="ic-sub">'+(b.created_at?new Date(b.created_at).toLocaleDateString('en-GB'):'')+(b.updated_at?' · edited '+new Date(b.updated_at).toLocaleDateString('en-GB'):'')+'</div>'
+      +'</div><div style="text-align:right">'
+      +'<div style="font-size:18px;font-weight:800;color:var(--purple);'+(st==='void'?'text-decoration:line-through':'')+'">£'+parseFloat(b.amount||0).toFixed(2)+'</div>'
+      +'<div class="badge '+bc+'" style="margin-top:4px">'+st+'</div></div></div>'
+      +'<div class="gm-inv-btns">'
+      +'<button style="background:#ede9fe;color:#5b21b6" onclick="gmEditInvoice(\''+b.id+'\')">✏️ Edit</button>'
+      +(st!=='paid'?'<button style="background:#dcfce7;color:#166534" onclick="gmInvStatus(\''+b.id+'\',\'paid\')">✅ Mark paid</button>':'<button style="background:#fef3c7;color:#92400e" onclick="gmInvStatus(\''+b.id+'\',\'pending\')">↩ Unpaid</button>')
+      +(st!=='void'?'<button style="background:#f1f5f9;color:#334155" onclick="gmInvStatus(\''+b.id+'\',\'void\')">🚫 Void</button>':'<button style="background:#f1f5f9;color:#334155" onclick="gmInvStatus(\''+b.id+'\',\'pending\')">♻️ Restore</button>')
+      +'<button style="background:#e0f2fe;color:#075985" onclick="gmResendInvoice(\''+b.id+'\')">📨 Remind</button>'
+      +'<button style="background:#fee2e2;color:#991b1b" onclick="gmDeleteInvoice(\''+b.id+'\')">🗑 Delete</button>'
+      +'</div></div>';
+  }).join('');
+};
+function gmFindInv(id){return BILLING.find(function(b){return String(b.id)===String(id);});}
+function gmEditInvoice(id){
+  var b=gmFindInv(id);if(!b){T('Invoice not found','error');return;}
+  GM_INV_ID=id;
+  var sel=document.getElementById('gm-inv-merch');
+  sel.innerHTML=(MERCHANTS||[]).map(function(m){return '<option value="'+m.id+'">'+gmEsc(m.name||'Unnamed')+' ('+gmEsc(m.shop_id||'—')+')</option>';}).join('');
+  if(b.merchant_id&&!gmMerch(b.merchant_id).id){sel.innerHTML='<option value="'+b.merchant_id+'">'+gmEsc(b.merchant_name||'Merchant')+'</option>'+sel.innerHTML;}
+  sel.value=b.merchant_id;
+  document.getElementById('gm-inv-desc').value=b.description||'';
+  document.getElementById('gm-inv-amt').value=parseFloat(b.amount||0).toFixed(2);
+  document.getElementById('gm-inv-status').value=b.status||'pending';
+  openModal('gmInvModal');
+}
+function gmSaveInvoice(){
+  var b=gmFindInv(GM_INV_ID);if(!b)return;
+  var mid=V('gm-inv-merch'), amt=parseFloat(V('gm-inv-amt')), desc=V('gm-inv-desc'), st=V('gm-inv-status');
+  if(!mid){T('Select merchant','error');return;}
+  if(!amt||amt<=0){T('Enter a valid amount','error');return;}
+  var data={merchant_id:mid,merchant_name:gmName(mid)!=='Merchant'?gmName(mid):(b.merchant_name||'Merchant'),amount:amt,description:desc||'Loyalty service',status:st,updated_at:Date.now()};
+  gmPatchInv(b.id,data).then(function(){
+    T('✅ Invoice updated','success');
+    logAudit('edit_invoice',data.merchant_name,'£'+b.amount+' → £'+amt+' · '+(b.description||'')+' → '+desc+' · '+st);
+    if(document.getElementById('gm-inv-notify').checked){
+      gmPostMsg(mid,'🧾 Your invoice "'+(desc||'Invoice')+'" has been updated: £'+amt.toFixed(2)+' ('+st+'). Please check Settings → Accounting.');
+      if(b.merchant_id!==mid)gmPostMsg(b.merchant_id,'🧾 Invoice "'+(b.description||'Invoice')+'" (£'+parseFloat(b.amount||0).toFixed(2)+') was issued to you by mistake and has been removed.');
+    }
+    closeModal('gmInvModal');loadBilling();
+  }).catch(function(e){T('Save failed: '+((e&&e.message)||'check SQL update'),'error');});
+}
+// Retry without updated_at if the column isn't there yet
+function gmPatchInv(id,data){
+  return spat('merchant_billing','id=eq.'+id,data).catch(function(e){
+    if(data.updated_at!==undefined){var d2=Object.assign({},data);delete d2.updated_at;return spat('merchant_billing','id=eq.'+id,d2);}
+    throw e;
+  });
+}
+function gmInvStatus(id,st){
+  var b=gmFindInv(id);if(!b)return;
+  var lbl={paid:'Mark as PAID',pending:'Mark as UNPAID',void:'VOID (merchant will no longer see it)'}[st];
+  if(!confirm(lbl+'?\n\n'+(b.merchant_name||'')+' · £'+parseFloat(b.amount||0).toFixed(2)))return;
+  gmPatchInv(id,{status:st,updated_at:Date.now()}).then(function(){
+    T('✅ Invoice '+st,'success');logAudit('invoice_'+st,b.merchant_name,b.description+' £'+b.amount);
+    if(st==='void')gmPostMsg(b.merchant_id,'🧾 Invoice "'+(b.description||'Invoice')+'" (£'+parseFloat(b.amount||0).toFixed(2)+') has been cancelled. No payment needed.');
+    if(st==='paid')gmPostMsg(b.merchant_id,'✅ Thanks! We received payment for "'+(b.description||'Invoice')+'" (£'+parseFloat(b.amount||0).toFixed(2)+').');
+    loadBilling();
+  }).catch(function(){T('Failed','error');});
+}
+function gmDeleteInvoice(id){
+  var b=gmFindInv(id);if(!b)return;
+  if(!confirm('⛔ PERMANENTLY delete this invoice?\n\n'+(b.merchant_name||'')+' · '+(b.description||'')+' · £'+parseFloat(b.amount||0).toFixed(2)+'\n\nTip: use VOID instead to keep a record.'))return;
+  sdel('merchant_billing','id=eq.'+id).then(function(r){
+    if(r.ok){T('🗑 Invoice deleted','success');logAudit('delete_invoice',b.merchant_name,b.description+' £'+b.amount);loadBilling();}
+    else T('Delete failed','error');
+  }).catch(function(){T('Delete failed','error');});
+}
+function gmResendInvoice(id){
+  var b=gmFindInv(id);if(!b)return;
+  gmPostMsg(b.merchant_id,'🧾 Reminder: invoice "'+(b.description||'Invoice')+'" for £'+parseFloat(b.amount||0).toFixed(2)+' is '+(b.status||'pending')+'. Pay in Settings → Accounting.')
+    .then(function(){T('📨 Reminder sent to merchant','success');}).catch(function(){T('Failed — run the SQL update first','error');});
+  gmSendCmd(b.merchant_id,'message',{text:'🧾 Invoice reminder: £'+parseFloat(b.amount||0).toFixed(2)+' — '+(b.description||'')},true);
+}
+
+/* ─── 2. MERCHANT MESSAGING ─── */
+function gmPostMsg(mid,text){
+  return spost('merchant_messages',{merchant_id:mid,merchant_name:gmName(mid),sender_role:'admin',message:text,read_by_admin:true,read_by_merchant:false,created_at:Date.now()});
+}
+function gmLoadMsgs(){
+  if(!TOK)return Promise.resolve([]);
+  return sget('merchant_messages','order=created_at.desc&limit=500').then(function(d){
+    GM_MSGS=Array.isArray(d)?d:[];
+    var unread=GM_MSGS.filter(function(m){return m.sender_role==='merchant'&&!m.read_by_admin;}).length;
+    var bd=document.getElementById('gm-inbox-bdg');
+    if(bd){bd.textContent=unread;bd.style.display=unread?'block':'none';}
+    if(unread>GM_LAST_UNREAD&&GM_LAST_UNREAD>=0){try{T('💬 New merchant message','info');}catch(e){}}
+    GM_LAST_UNREAD=unread;
+    return GM_MSGS;
+  }).catch(function(){return [];});
+}
+function gmOpenInbox(){openModal('gmInboxModal');gmLoadMsgs().then(function(){gmRenderInbox('');});}
+function gmRenderInbox(q){
+  var el=document.getElementById('gm-inbox-list');if(!el)return;
+  q=(q||'').toLowerCase();
+  var byM={};
+  GM_MSGS.forEach(function(m){var k=m.merchant_id;if(!byM[k])byM[k]={id:k,last:m,unread:0};if(m.sender_role==='merchant'&&!m.read_by_admin)byM[k].unread++;});
+  (MERCHANTS||[]).forEach(function(m){if(!byM[m.id])byM[m.id]={id:m.id,last:null,unread:0};});
+  var rows=Object.values(byM).filter(function(r){var mm=gmMerch(r.id);return !q||(mm.name||'').toLowerCase().includes(q)||(mm.shop_id||'').toLowerCase().includes(q)||(mm.email||'').toLowerCase().includes(q);})
+    .sort(function(a,b){return (b.unread-a.unread)||((b.last?b.last.created_at:0)-(a.last?a.last.created_at:0));});
+  el.innerHTML=rows.map(function(r){
+    var mm=gmMerch(r.id);
+    return '<div class="ic" style="cursor:pointer;border-left:3px solid '+(r.unread?'var(--purple)':'var(--bg2)')+'" onclick="gmOpenChat(\''+r.id+'\')">'
+      +'<div class="ic-row"><div><div class="ic-name">'+(mm.logo_emoji||'🏪')+' '+gmEsc(mm.name||(r.last&&r.last.merchant_name)||'Merchant')+'</div>'
+      +'<div class="ic-sub">'+(r.last?gmEsc((r.last.sender_role==='admin'?'You: ':'')+(r.last.message||'').slice(0,60))+' · '+timeAgo(r.last.created_at):'No messages yet — tap to start')+'</div></div>'
+      +(r.unread?'<span class="badge b-purple">'+r.unread+' new</span>':'')+'</div></div>';
+  }).join('')||'<div class="empty"><div class="empty-ico">💬</div><div class="empty-txt">No merchants</div></div>';
+}
+function gmOpenChat(mid){
+  if(!mid)return;
+  GM_CHAT_MID=mid;
+  var mm=gmMerch(mid);
+  document.getElementById('gm-chat-title').textContent='💬 '+(mm.name||'Merchant');
+  closeModal('gmInboxModal');openModal('gmChatModal');
+  gmRenderChat(false);
+  if(GM_CHAT_POLL)clearInterval(GM_CHAT_POLL);
+  GM_CHAT_POLL=setInterval(function(){gmRenderChat(true);},4000);
+}
+function gmCloseChat(){if(GM_CHAT_POLL){clearInterval(GM_CHAT_POLL);GM_CHAT_POLL=null;}GM_CHAT_MID=null;closeModal('gmChatModal');}
+function gmRenderChat(silent){
+  var mid=GM_CHAT_MID;if(!mid)return;
+  var el=document.getElementById('gm-chat-msgs');
+  if(!silent)el.innerHTML='<div style="text-align:center;color:var(--ink3);padding:20px;font-size:12px">Loading…</div>';
+  sget('merchant_messages','merchant_id=eq.'+mid+'&order=created_at.asc&limit=200').then(function(d){
+    var msgs=Array.isArray(d)?d:[];
+    if(msgs.some(function(m){return m.sender_role==='merchant'&&!m.read_by_admin;}))
+      spat('merchant_messages','merchant_id=eq.'+mid+'&sender_role=eq.merchant&read_by_admin=eq.false',{read_by_admin:true}).then(gmLoadMsgs).catch(function(){});
+    var atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+    el.innerHTML=msgs.length?msgs.map(function(m){
+      var me=m.sender_role==='admin';
+      return '<div style="display:flex;flex-direction:'+(me?'row-reverse':'row')+';margin-bottom:6px"><div class="gm-msg" style="background:'+(me?'var(--purple)':'#fff')+';color:'+(me?'#fff':'var(--ink)')+'">'
+        +gmEsc(m.message)+'<div style="font-size:10px;opacity:.65;margin-top:3px;text-align:right">'+(me?'You':'Merchant')+' · '+(m.created_at?new Date(m.created_at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(me?(m.read_by_merchant?' · ✓✓ seen':' · ✓ sent'):'')+'</div></div></div>';
+    }).join(''):'<div style="text-align:center;padding:30px;font-size:13px;color:var(--ink3)">No messages yet. Say hello 👋</div>';
+    if(!silent||atBottom)el.scrollTop=el.scrollHeight;
+  }).catch(function(){el.innerHTML='<div style="text-align:center;padding:30px;font-size:13px;color:#b91c1c">Messaging table missing — run STASHLO_GODMODE.sql in Supabase.</div>';});
+}
+function gmQuick(t){var i=document.getElementById('gm-chat-inp');i.value=t;i.focus();}
+function gmSendChat(){
+  var inp=document.getElementById('gm-chat-inp');var t=inp.value.trim();if(!t||!GM_CHAT_MID)return;
+  inp.value='';
+  gmPostMsg(GM_CHAT_MID,t).then(function(r){
+    if(r&&r.code){T('Send failed: '+(r.message||r.code),'error');inp.value=t;return;}
+    gmRenderChat(false);logAudit('message_merchant',gmName(GM_CHAT_MID),t.slice(0,80));
+  }).catch(function(){T('Send failed','error');inp.value=t;});
+}
+function gmBroadcast(){
+  var t=prompt('Message to send to ALL '+(MERCHANTS||[]).length+' merchants:');if(!t||!t.trim())return;
+  var popup=confirm('Also show it as a pop-up on their tills?');
+  var now=Date.now();
+  var rows=(MERCHANTS||[]).map(function(m){return {merchant_id:m.id,merchant_name:m.name||'Merchant',sender_role:'admin',message:'📣 '+t.trim(),read_by_admin:true,read_by_merchant:false,created_at:now};});
+  spost('merchant_messages',rows).then(function(){
+    T('📣 Sent to '+rows.length+' merchants','success');logAudit('broadcast_merchants','all',t.slice(0,80));
+    if(popup)spost('till_commands',(MERCHANTS||[]).map(function(m){return {merchant_id:m.id,cmd:'message',payload:{text:'📣 '+t.trim()},status:'pending',created_by:'admin',created_at:now};})).catch(function(){});
+    gmLoadMsgs().then(function(){gmRenderInbox('');});
+  }).catch(function(){T('Broadcast failed','error');});
+}
+
+/* ─── 3. REMOTE CONTROL (GodMode) ─── */
+function gmSendCmd(mid,cmd,payload,silent){
+  if(!mid){T('No merchant selected','error');return Promise.resolve();}
+  return spost('till_commands',{merchant_id:mid,cmd:cmd,payload:payload||{},status:'pending',created_by:'admin',created_at:Date.now()})
+    .then(function(r){
+      if(r&&r.code){T('Command failed: '+(r.message||r.code),'error');return null;}
+      if(!silent)T('📡 Sent: '+cmd.replace(/_/g,' '),'success');
+      logAudit('till_cmd_'+cmd,gmName(mid),JSON.stringify(payload||{}).slice(0,120));
+      if(GM_RC_MID===mid)setTimeout(gmRCRefresh,600);
+      return Array.isArray(r)?r[0]:r;
+    }).catch(function(){T('Command failed — run STASHLO_GODMODE.sql','error');});
+}
+function gmPromptCmd(cmd,q){var t=prompt(q);if(t&&t.trim())gmSendCmd(GM_RC_MID,cmd,{text:t.trim()});}
+function gmConfirmCmd(cmd,q,payload){if(confirm(q))gmSendCmd(GM_RC_MID,cmd,payload||{});}
+function gmSendRemoteSession(){
+  var tool=V('gm-rs-tool'),code=V('gm-rs-code');
+  if(!code){T('Enter a session code or link','error');return;}
+  gmSendCmd(GM_RC_MID,'remote_session',{tool:tool,code:code});
+}
+function gmOpenRC(mid){
+  if(!mid)return;
+  GM_RC_MID=mid;var mm=gmMerch(mid);
+  document.getElementById('gm-rc-title').textContent='🕹 '+(mm.name||'Merchant');
+  document.getElementById('gm-rc-shot').innerHTML='Captures what the till is showing right now.';
+  document.getElementById('gm-rc-mirror').innerHTML='<div style="text-align:center;color:var(--ink3);padding:20px">Loading…</div>';
+  try{closeModal('gmChatModal');}catch(e){}
+  openModal('gmRCModal');
+  gmRCRefresh();gmLoadRCProducts();
+  if(GM_RC_POLL)clearInterval(GM_RC_POLL);
+  GM_RC_POLL=setInterval(gmRCRefresh,3000);
+}
+function gmCloseRC(){if(GM_RC_POLL){clearInterval(GM_RC_POLL);GM_RC_POLL=null;}GM_RC_MID=null;closeModal('gmRCModal');}
+function gmRCRefresh(){
+  var mid=GM_RC_MID;if(!mid)return;
+  sget('merchant_live','merchant_id=eq.'+mid).then(function(d){
+    var row=Array.isArray(d)&&d[0]?d[0]:null;
+    var dot=document.getElementById('gm-rc-dot'),st=document.getElementById('gm-rc-status'),el=document.getElementById('gm-rc-mirror');
+    if(!row){dot.style.background='#94a3b8';st.textContent='Offline — till app not opened recently';el.innerHTML='<div style="background:#f8fafc;border-radius:12px;padding:14px;font-size:12px;color:var(--ink3);text-align:center">Commands will run as soon as the merchant opens the app.</div>';return;}
+    var age=Date.now()-(row.updated_at||0),on=age<15000;
+    dot.style.background=on?'#10b981':'#f59e0b';
+    st.textContent=on?'🟢 Online · '+Math.round(age/1000)+'s ago · '+(row.screen||'')+' screen':'🟡 Last seen '+timeAgo(row.updated_at);
+    var basket=Array.isArray(row.basket)?row.basket:[];
+    el.innerHTML='<div class="gm-grid">'+liveKpi('Today',(row.sales_today||0)+' sales','#eef2ff','#4338ca')+liveKpi('Revenue','£'+(parseFloat(row.revenue_today||0).toFixed(2)),'#ecfdf5','#065f46')+liveKpi('Basket','£'+(parseFloat(row.total||0).toFixed(2)),'#fff7ed','#9a3412')+'</div>'
+      +'<div style="background:#fff;border:1px solid var(--bg2);border-radius:12px;padding:8px 12px;font-size:12px">'
+      +(row.till_open?'🟢 Till open':'⚪ Till closed')+(row.customer?' · 👤 '+gmEsc(row.customer):'')+' · v'+gmEsc(row.app_version||'?')
+      +(basket.length?'<div style="margin-top:6px">'+basket.map(function(b){return '<div style="display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid var(--bg2)"><span>'+(b.e||'')+' '+gmEsc(b.n)+' ×'+(b.q||1)+'</span><b>£'+((b.p||0)*(b.q||1)).toFixed(2)+'</b></div>';}).join('')+'</div>':'<div style="color:var(--ink3);margin-top:4px">Basket empty</div>')
+      +'</div>';
+  }).catch(function(){});
+  // command log + remote IDs
+  sget('till_commands','merchant_id=eq.'+mid+'&order=created_at.desc&limit=15').then(function(d){
+    var cmds=Array.isArray(d)?d:[];
+    var ic={pending:'⏳',done:'✅',failed:'❌'};
+    document.getElementById('gm-rc-log').innerHTML=cmds.length?cmds.map(function(c){
+      var res=c.cmd==='screenshot'?'':(c.result?' → '+gmEsc(String(c.result).slice(0,60)):'');
+      return '<div class="gm-log"><span>'+(ic[c.status]||'•')+' <b>'+gmEsc(c.cmd)+'</b>'+res+'</span><span style="color:var(--ink3);white-space:nowrap">'+timeAgo(c.created_at)+'</span></div>';
+    }).join(''):'<div style="font-size:12px;color:var(--ink3)">No commands yet</div>';
+    var idc=cmds.find(function(c){return c.cmd==='ask_remote_id'&&c.status==='done'&&c.result;});
+    document.getElementById('gm-rs-ids').innerHTML=idc?'🆔 Merchant replied: <b>'+gmEsc(idc.result)+'</b> <button class="gm-act" style="padding:4px 8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''+gmEsc(idc.result)+'\');T(\'Copied\',\'success\')">Copy</button> — open AnyDesk/Zoho on your PC and connect to this ID.':'';
+  }).catch(function(){document.getElementById('gm-rc-log').innerHTML='<div style="font-size:12px;color:#b91c1c">till_commands table missing — run STASHLO_GODMODE.sql</div>';});
+}
+function gmScreenshot(){
+  var box=document.getElementById('gm-rc-shot');
+  box.innerHTML='📡 Requesting screenshot… (merchant app must be open)';
+  gmSendCmd(GM_RC_MID,'screenshot',{},true).then(function(c){
+    if(!c||!c.id){box.innerHTML='❌ Could not send request';return;}
+    var tries=0,iv=setInterval(function(){
+      tries++;
+      sget('till_commands','id=eq.'+c.id).then(function(d){
+        var r=Array.isArray(d)&&d[0];if(!r)return;
+        if(r.status==='done'&&r.result){clearInterval(iv);box.innerHTML='<img src="'+r.result+'" style="width:100%;border-radius:12px;border:1px solid var(--bg2);cursor:zoom-in" onclick="window.open().document.write(\'<img src=&quot;\'+this.src+\'&quot; style=&quot;max-width:100%&quot;>\')"><div style="font-size:11px;color:var(--ink3);margin-top:4px">Captured '+new Date(r.done_at||Date.now()).toLocaleTimeString('en-GB')+'</div>';}
+        else if(r.status==='failed'){clearInterval(iv);box.innerHTML='❌ '+gmEsc(r.result||'Screenshot failed');}
+        else if(tries>20){clearInterval(iv);box.innerHTML='⏳ No response — till is probably offline. It will run when they open the app.';}
+      }).catch(function(){});
+    },2000);
+  });
+}
+function gmLoadRCProducts(){
+  var mid=GM_RC_MID;if(!mid)return;
+  document.getElementById('gm-rc-prods').innerHTML='<div style="font-size:12px;color:var(--ink3)">Loading products…</div>';
+  sget('products','merchant_id=eq.'+mid+'&order=name.asc&limit=500').then(function(d){GM_RC_PRODS=Array.isArray(d)?d:[];gmRenderRCProducts('');}).catch(function(){});
+}
+function gmRenderRCProducts(q){
+  q=(q||'').toLowerCase();
+  var el=document.getElementById('gm-rc-prods');
+  var list=GM_RC_PRODS.filter(function(p){return !q||(p.name||'').toLowerCase().includes(q)||(p.barcode||'').includes(q);}).slice(0,100);
+  el.innerHTML=list.length?list.map(function(p){
+    return '<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bg2)">'
+      +'<div style="flex:1;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p.emoji||'🛍️')+' '+gmEsc(p.name)+'</div>'
+      +'<input id="gmp-pr-'+p.id+'" type="number" step="0.01" value="'+parseFloat(p.price||0).toFixed(2)+'" title="Price £" style="width:70px;padding:6px;border:1.5px solid var(--bg2);border-radius:8px;font-size:12px">'
+      +'<input id="gmp-st-'+p.id+'" type="number" value="'+(p.stock||0)+'" title="Stock" style="width:54px;padding:6px;border:1.5px solid var(--bg2);border-radius:8px;font-size:12px">'
+      +'<button title="Active" onclick="gmToggleProd(\''+p.id+'\','+(p.active!==false)+')" style="border:none;background:'+(p.active!==false?'#dcfce7':'#fee2e2')+';border-radius:8px;padding:6px 7px;cursor:pointer">'+(p.active!==false?'👁':'🚫')+'</button>'
+      +'<button onclick="gmSaveProd(\''+p.id+'\')" style="border:none;background:var(--purple);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer">💾</button></div>';
+  }).join(''):'<div style="font-size:12px;color:var(--ink3)">No products</div>';
+}
+function gmSaveProd(pid){
+  var price=parseFloat(document.getElementById('gmp-pr-'+pid).value),stock=parseInt(document.getElementById('gmp-st-'+pid).value||0,10);
+  if(isNaN(price)||price<0){T('Invalid price','error');return;}
+  var p=GM_RC_PRODS.find(function(x){return String(x.id)===String(pid);})||{};
+  spat('products','id=eq.'+pid,{price:price,stock:stock}).then(function(){
+    p.price=price;p.stock=stock;T('✅ '+(p.name||'Product')+' updated','success');
+    logAudit('remote_edit_product',gmName(GM_RC_MID),(p.name||'')+' £'+price+' stock '+stock);
+    gmSendCmd(GM_RC_MID,'sync_products',{},true);
+  }).catch(function(){T('Save failed','error');});
+}
+function gmToggleProd(pid,curr){
+  spat('products','id=eq.'+pid,{active:!curr}).then(function(){
+    var p=GM_RC_PRODS.find(function(x){return String(x.id)===String(pid);});if(p)p.active=!curr;
+    gmRenderRCProducts('');gmSendCmd(GM_RC_MID,'sync_products',{},true);T(curr?'🚫 Hidden from till':'👁 Visible on till','success');
+  }).catch(function(){T('Failed','error');});
+}
+
+/* ─── 4. Wire into merchant list + boot ─── */
+(function(){
+  var _orig=renderMerchants;
+  renderMerchants=function(list){
+    _orig(list);
+    var el=document.getElementById('merchants-list');if(!el)return;
+    el.querySelectorAll('button[title="Live view"]').forEach(function(btn){
+      var m=(btn.getAttribute('onclick')||'').match(/openLiveView\('([^']+)'/);if(!m)return;
+      var mid=m[1];
+      var unread=GM_MSGS.filter(function(x){return x.merchant_id===mid&&x.sender_role==='merchant'&&!x.read_by_admin;}).length;
+      var b1=document.createElement('button');b1.className='btn-xs';b1.style.cssText='background:#8B5CF6;color:#fff;position:relative';b1.title='Message merchant';
+      b1.innerHTML='💬'+(unread?'<span style="position:absolute;top:-5px;right:-5px;background:#ef4444;border-radius:8px;font-size:9px;padding:1px 4px">'+unread+'</span>':'');
+      b1.onclick=function(e){e.stopPropagation();gmOpenChat(mid);};
+      var b2=document.createElement('button');b2.className='btn-xs';b2.style.cssText='background:#0f172a;color:#fff';b2.title='Remote control';b2.textContent='🕹';
+      b2.onclick=function(e){e.stopPropagation();gmOpenRC(mid);};
+      btn.after(b1,b2);
+    });
+  };
+  // Add remote-control button inside existing Live View modal
+  var lb=document.getElementById('live-body');
+  if(lb&&lb.parentNode){
+    var bar=document.createElement('div');bar.style.cssText='padding:0 18px 18px;display:flex;gap:8px';
+    bar.innerHTML='<button class="gm-act blu" style="flex:1" onclick="var m=_LIVE_MID;closeLiveView();gmOpenRC(m)">🕹 Take control</button><button class="gm-act pur" style="flex:1" onclick="var m=_LIVE_MID;closeLiveView();gmOpenChat(m)">💬 Message</button>';
+    lb.parentNode.appendChild(bar);
+  }
+  gmLoadMsgs().then(function(){try{if(MERCHANTS&&MERCHANTS.length)renderMerchants();}catch(e){}});
+  GM_INBOX_POLL=setInterval(function(){if(!document.hidden)gmLoadMsgs();},15000);
+})();
+</script>
+<!-- ═══════════════ END GODMODE ═══════════════ -->
+
+<div class="modal" id="secModal"><div class="modal-box" style="max-height:92vh"><div class="modal-header"><div class="modal-title">Security alerts</div><button class="modal-close" onclick="closeModal('secModal')">✕</button></div><div class="modal-body"><div id="sec-list"></div><button class="btn btn-purple" onclick="secSeen()">Mark all as read</button></div></div></div>
+<button id="sec-fab" onclick="openModal('secModal')" title="Security alerts" aria-label="Security alerts" style="display:none;position:fixed;right:16px;bottom:152px;z-index:900;min-width:56px;height:44px;padding:0 14px;border-radius:22px;border:none;background:#b91c1c;color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 24px rgba(185,28,28,.4);cursor:pointer"></button>
+<script>
+var SEC_LAST=null;
+function secLoad(){if(!TOK)return;sget('security_events','order=at.desc&limit=50').then(function(d){if(!Array.isArray(d))return;var n=d.filter(function(e){return !e.seen}).length,f=document.getElementById('sec-fab');f.style.display=n?'block':'none';f.textContent='Security: '+n;if(SEC_LAST!==null&&n>SEC_LAST)T('Security alert: '+d[0].kind.replace(/_/g,' '),'error');SEC_LAST=n;
+ document.getElementById('sec-list').innerHTML=d.length?d.map(function(e){return '<div class="ic" style="border-left:4px solid '+(e.seen?'#cbd5e1':'#b91c1c')+'"><div class="ic-name">'+gmEsc(e.kind.replace(/_/g,' '))+'</div><div class="ic-sub">'+gmEsc(gmName(e.merchant_id))+' · '+new Date(e.at).toLocaleString('en-GB')+'</div><div class="ic-sub">'+gmEsc(e.detail||'')+'</div></div>'}).join(''):'<div class="empty"><div class="empty-txt">No alerts</div></div>'}).catch(function(){})}
+function secSeen(){spat('security_events','seen=eq.false',{seen:true}).then(function(){SEC_LAST=0;secLoad();closeModal('secModal')}).catch(function(){T('Could not save','error')})}
+setInterval(function(){if(!document.hidden)secLoad()},20000);setTimeout(secLoad,4000);
+</script>
+
 </body>
 </html>

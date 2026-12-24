@@ -1,11 +1,10 @@
 // Stashlo Service Worker v24 - stashlo.com
-const CACHE = 'stashlo-v161';
+const CACHE = 'stashlo-v162';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
   '/',
   '/index.html',
   '/merchant.html', 
-  '/admin.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
@@ -42,8 +41,13 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        // Keep pages, plus only the product list and shop profile for offline selling. Never customers, sales or receipts.
+        const u = new URL(e.request.url);
+        const api = u.hostname.endsWith('.supabase.co');
+        if (res.ok && (!api || /\/rest\/v1\/(products|merchants|pos_promotions)$/.test(u.pathname))) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() => caches.match(e.request)

@@ -6572,8 +6572,8 @@ function confirmDeleteAccount(){
   function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
   setTimeout(function(){
     if(typeof get!=='function') return;
-    get('receipts','receipt_no=eq.'+encodeURIComponent(ref)+'&limit=1').then(function(d){
-      var r=Array.isArray(d)&&d[0];
+    fetch(SU+'/rest/v1/rpc/public_receipt',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({ref:ref})}).then(function(q){return q.json()}).then(function(d){
+      var r=d&&d.receipt_no?d:null;
       if(!r){ show('<div style="max-width:420px;margin:40px auto;text-align:center;color:#5a5772"><div style="font-size:38px">🧾</div><div style="font-weight:800;margin-top:8px">Receipt not found</div><div style="font-size:13px;margin-top:6px">Reference '+esc(ref)+'</div></div>'); return; }
       var items='';
       try{
