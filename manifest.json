@@ -11,7 +11,7 @@
   ],
   "background_color": "#1e1b4b",
   "theme_color": "#6366F1",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "scope": "/",
   "id": "com.stashlo.app",
   "lang": "en-GB",

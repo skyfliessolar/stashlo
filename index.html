@@ -5414,25 +5414,12 @@ function redeemGiftCard(){
   if(!code){say('Enter your gift card code');return;}
   if(!UID){say('Sign in first');return;}
   if(res)res.textContent='⏳ Checking...';
-  get('gift_cards','code=eq.'+encodeURIComponent(code)+'&limit=1').then(function(d){
-    var gc=Array.isArray(d)&&d[0];
-    if(!gc)return say('❌ Gift card code not found');
-    if(gc.status!=='active'&&gc.status!=='approved')return say('❌ This card is not active yet');
-    if(gc.claimed===true||gc.redeemed_by)return say(gc.redeemed_by===UID?'You already redeemed this card':'❌ This code has already been used');
-    var pts=parseInt(gc.points||0)||Math.round((parseFloat(gc.amount||0)||0)*100);
-    if(!pts)return say('❌ This card has no value set — contact the shop');
-    pat('gift_cards','id=eq.'+gc.id+'&claimed=is.null',{claimed:true,redeemed_by:UID,redeemed_at:Date.now()}).then(function(){
-      get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
-        var c=Array.isArray(cs)&&cs[0];
-        if(!c)return say('✅ Code accepted — add a shop card to hold the points',true);
-        pat('cards','user_id=eq.'+UID+'&card_id=eq.'+encodeURIComponent(c.card_id),{points:(c.points||0)+pts}).then(function(){
-          say('🎁 '+pts+' points added to your card!',true);
-          if(typeof T==='function')T('🎁 '+pts+' points added','success');
-          if(inp)inp.value='';
-          if(typeof loadCards==='function')loadCards();
-        }).catch(function(e){say('Could not credit points: '+((e&&e.message)||'error'));});
-      });
-    }).catch(function(e){say('Could not redeem: '+((e&&e.message)||'error'));});
+  fetch(SU+'/rest/v1/rpc/redeem_gift_card',{method:'POST',headers:H(),body:JSON.stringify({gift_code:code})}).then(function(r){return r.json()}).then(function(d){
+    if(!d||d.ok!==true)return say((d&&d.msg)||'Could not check the code. Please try again.');
+    say(d.points+' points added to your card!',true);
+    if(typeof T==='function')T(d.points+' points added','success');
+    if(inp)inp.value='';
+    if(typeof loadCards==='function')loadCards();
   }).catch(function(e){say('Could not check the code: '+((e&&e.message)||'error'));});
 }
 
@@ -6572,8 +6559,8 @@ function confirmDeleteAccount(){
   function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
   setTimeout(function(){
     if(typeof get!=='function') return;
-    get('receipts','receipt_no=eq.'+encodeURIComponent(ref)+'&limit=1').then(function(d){
-      var r=Array.isArray(d)&&d[0];
+    fetch(SU+'/rest/v1/rpc/public_receipt',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({ref:ref})}).then(function(q){return q.json()}).then(function(d){
+      var r=d&&d.receipt_no?d:null;
       if(!r){ show('<div style="max-width:420px;margin:40px auto;text-align:center;color:#5a5772"><div style="font-size:38px">🧾</div><div style="font-weight:800;margin-top:8px">Receipt not found</div><div style="font-size:13px;margin-top:6px">Reference '+esc(ref)+'</div></div>'); return; }
       var items='';
       try{
