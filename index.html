@@ -1359,6 +1359,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
         <div style="font-size:22px">🧾</div>
         <div style="font-size:10px;font-weight:700;color:var(--sub);margin-top:4px">Receipts</div>
       </div>
+      <div onclick="goTab('people')" style="position:relative;background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow)">
+        <div style="font-size:22px">👥</div>
+        <div style="font-size:10px;font-weight:700;color:var(--sub);margin-top:4px">People</div><span class="pc-dot" style="display:none;position:absolute;top:4px;right:4px;background:#b91c1c;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:800"></span>
+      </div>
+      <div onclick="goTab('causes')" style="position:relative;background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow)">
+        <div style="font-size:22px">❤️</div>
+        <div style="font-size:10px;font-weight:700;color:var(--sub);margin-top:4px">Causes</div>
+      </div>
       <div onclick="goTab('jobs')" style="background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow)">
         <div style="font-size:22px">💼</div>
         <div style="font-size:10px;font-weight:700;color:var(--sub);margin-top:4px">Jobs</div>
@@ -1660,6 +1668,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
   </div>
 
   <!-- ===== SUPPORT ===== -->
+  <div class="screen" id="people-screen"><div style="padding:16px"><h2 style="font-size:22px;font-weight:900;margin:0 0 12px">People</h2><div id="people-body"></div></div></div>
+  <div class="screen" id="causes-screen"><div style="padding:16px"><h2 style="font-size:22px;font-weight:900;margin:0 0 4px">Community causes</h2><div style="font-size:14px;color:var(--sub);margin-bottom:12px">You donate on the charity's own website. Stashlo never touches the money.</div><div id="causes-list"></div>
+    <details class="pc-card"><summary style="font-weight:800;cursor:pointer;min-height:32px">Suggest a cause</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px"><input class="pc-in" id="cz-title" maxlength="100" placeholder="Name of the cause" aria-label="Name of the cause"><input class="pc-in" id="cz-org" maxlength="120" placeholder="Who runs it" aria-label="Who runs it"><input class="pc-in" id="cz-no" maxlength="20" placeholder="Charity number, if it has one" aria-label="Charity number"><input class="pc-in" id="cz-link" maxlength="300" inputmode="url" placeholder="Official donation page (https://…)" aria-label="Official donation page"><textarea class="pc-in" id="cz-story" maxlength="1500" rows="4" placeholder="Why it matters" aria-label="Why it matters"></textarea><button class="pc-b" onclick="PC.suggest()">Send for checking</button><div id="cz-msg" role="status" style="font-size:13px;font-weight:700"></div></div></details></div></div>
   <div class="screen flex-screen" id="support-screen" class="screen flex-screen" style="padding:0;flex-direction:column;height:calc(100vh - var(--head-h));overflow:hidden">
     <div style="padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card);display:flex;align-items:center;gap:10px">
       <button onclick="goTab('me')" style="background:var(--purple-bg);border:none;border-radius:8px;color:var(--purple);padding:6px 10px;cursor:pointer">←</button>
@@ -1751,6 +1762,16 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
       <div class="menu-item" onclick="goTab('receipts')">
         <div class="menu-ico" style="background:var(--amber-bg)">🧾</div>
         <div><div class="menu-label">Receipt Archive</div><div class="menu-sub">Saved receipts</div></div>
+        <div class="menu-arr">›</div>
+      </div>
+      <div class="menu-item" onclick="goTab('people')">
+        <div class="menu-ico" style="background:var(--purple-bg)">👥</div>
+        <div><div class="menu-label">People</div><div class="menu-sub">Chat, voice and video calls</div></div>
+        <div class="menu-arr">›</div>
+      </div>
+      <div class="menu-item" onclick="goTab('causes')">
+        <div class="menu-ico" style="background:var(--purple-bg)">❤️</div>
+        <div><div class="menu-label">Community causes</div><div class="menu-sub">Support local good</div></div>
         <div class="menu-arr">›</div>
       </div>
       <div class="menu-item" onclick="goTab('jobs')">
@@ -3233,21 +3254,10 @@ function awardDeliveredPoints(orders){
     if(spend<=0)return;
     // claim the flag first so two devices can't double-award
     pat('orders','id=eq.'+o.id+'&points_awarded=eq.false',{points_awarded:true}).then(function(){
-      get('merchants','id=eq.'+encodeURIComponent(o.merchant_id)+'&select=loyalty_type,loyalty_value,name').then(function(md){
-        var mm=Array.isArray(md)&&md[0]?md[0]:{};
-        if(mm.loyalty_type==='off')return;
-        var per=parseFloat(mm.loyalty_value||1)||1;
-        var pts=Math.round(spend*per);
-        if(pts<=0)return;
-        get('cards','user_id=eq.'+UID+'&merchant_id=eq.'+encodeURIComponent(o.merchant_id)+'&limit=1').then(function(cs){
-          var c=Array.isArray(cs)&&cs[0];
-          if(!c)return; // no card for this shop yet
-          pat('cards','user_id=eq.'+UID+'&card_id=eq.'+encodeURIComponent(c.card_id),
-              {points:(c.points||0)+pts,last_updated:Date.now()}).then(function(){
-            T('💎 +'+pts+' points from your delivery — '+(mm.name||'shop'),'success');
-            if(typeof loadCards==='function')loadCards();
-          }).catch(function(){});
-        });
+      // the server works out and adds the points
+      return get('points_log','reason=eq.order_award&ref=eq.'+o.id).then(function(l){
+        var g=Array.isArray(l)&&l[0];if(!g)return;
+        T('💎 +'+g.delta+' points from your delivery','success');if(typeof loadCards==='function')loadCards();
       });
     }).catch(function(){});
   });
@@ -3267,11 +3277,10 @@ function checkBirthday(){
   var BONUS=50,_ben=true;
   if(APP_SET){_ben=String(APP_SET.birthday_enabled||'true')!=='false';BONUS=parseInt(APP_SET.birthday_points||50)||50;}
   if(!_ben)return;
-  // credit the bonus to their Stashlo (national) card
-  get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
-    var c=Array.isArray(cs)&&cs[0];
-    if(c)pat('cards','user_id=eq.'+UID+'&card_id=eq.'+c.card_id,{points:(c.points||0)+BONUS}).catch(function(){});
-  }).catch(function(){});
+  // the server checks the date and gives the bonus once a year
+  fetch(SU+'/rest/v1/rpc/claim_birthday',{method:'POST',headers:H(),body:'{}'}).then(function(r){return r.json();}).then(function(d){
+  if(!d||!d.ok){if(d&&d.msg==='no card')try{localStorage.removeItem(key);}catch(e){}return;}
+  BONUS=d.points;if(typeof loadCards==='function')loadCards();
   var ov=document.createElement('div');ov.className='offer-pop';
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1350;display:flex;align-items:center;justify-content:center;padding:24px';
   ov.innerHTML='<div style="background:var(--card);border-radius:22px;max-width:320px;width:100%;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'
@@ -3279,6 +3288,7 @@ function checkBirthday(){
     +'<div style="font-size:14px;color:var(--sub);margin-top:8px">We\'ve added <b style="color:var(--purple)">+'+BONUS+' bonus points</b> to your Stashlo card 🎉</div>'
     +'<button style="margin-top:16px;width:100%;background:var(--purple);color:#fff;border:none;border-radius:12px;padding:13px;font-weight:800;cursor:pointer" onclick="this.closest(\'.offer-pop\').remove();goTab(\'cards\')">💳 See my card</button></div>';
   document.body.appendChild(ov);
+  }).catch(function(){try{localStorage.removeItem(key);}catch(e){}});
 }
 
 // ===== PROMO CODES =====
@@ -3568,7 +3578,7 @@ function loadOrderPoints(){
   var card=document.getElementById('o-pts-card');if(card)card.style.display='none';
   var cb=document.getElementById('o-use-pts');if(cb)cb.checked=false;
   if(!UID)return;
-  get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
+  get('cards','user_id=eq.'+UID+'&order=points.desc.nullslast,added_at.asc&limit=1').then(function(cs){
     var c=Array.isArray(cs)&&cs[0];if(!c||!(c.points>0))return;
     O_PTS={have:parseInt(c.points)||0,cardId:c.card_id};
     txt('o-pts-have',O_PTS.have);
@@ -3765,7 +3775,7 @@ function submitOrder(){
   var _collectPoint=(document.getElementById('o-cp-chosen')||{}).value||'';
   var _addr = (type==='collect') ? (_collectPoint||'Shop counter') : V('o-da');
   post('orders',{user_id:UID,user_lid:(PROF&&PROF.loyalty_id)||'',customer_name:(PROF&&PROF.name)||'',merchant_id:mid,product_id:p.id,product_name:p.name,product_emoji:p.emoji||'📦',quantity:qty,total,type,status:'pending',delivery_address:_addr,collection_point:_collectPoint,collect_time:V('o-ct'),note:V('o-note'),points_used:_ptsUsed,discount:(_disc+_promoOff+_welc),promo_code:(O_PROMO&&O_PROMO.code)||null,welcome_off:_welc,created_at:Date.now()})
-  .then(d=>{if(O_PROMO){post('promo_redemptions',{user_id:UID,code:O_PROMO.code,points:0,created_at:Date.now()}).then(function(){pat('promo_codes','code=eq.'+encodeURIComponent(O_PROMO.code),{used_count:(O_PROMO.row.used_count||0)+1}).catch(function(){});}).catch(function(){});}if(_ptsUsed>0&&O_PTS.cardId){pat('cards','user_id=eq.'+UID+'&card_id=eq.'+O_PTS.cardId,{points:Math.max(0,O_PTS.have-_ptsUsed)}).catch(function(){});}
+  .then(d=>{ // the server takes the points and uses the promo code
     if(btn){btn.textContent='✅ Place Order';btn.disabled=false;}
     if(d&&d.code){sErr('o-err',d.message||'Order failed');return}
     T('✅ Order placed — '+p.name+' × '+qty);cmo('orderMo');closeShopDet();loadOrders();goTab('orders');
@@ -3960,12 +3970,7 @@ function confirmCancelOrder(orderId){
       return;
     }
     var upd={status:'cancelled'};
-    if(o&&o.points_used>0){ // refund the points credit they spent on this order
-      get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
-        var c=Array.isArray(cs)&&cs[0];
-        if(c)pat('cards','user_id=eq.'+UID+'&card_id=eq.'+c.card_id,{points:(c.points||0)+o.points_used}).catch(function(){});
-      }).catch(function(){});
-    }
+    // the server gives back any points spent on this order
     if(o&&o.points_awarded){upd.points_reversal_due=true;} // merchant will deduct the points
     return pat('orders','id=eq.'+orderId+'&user_id=eq.'+UID,upd)
       .then(()=>{T(o&&o.points_awarded?'Order cancelled — points will be adjusted':'Order cancelled');const c=document.getElementById('cancel-confirm-'+orderId);if(c)c.remove();loadOrders();});
@@ -5052,60 +5057,16 @@ function rwTab(tab){
 // Override claimScratch to also update result div
 var _origClaimScratch=claimScratch;
 claimScratch=function(){
-  var inp=document.getElementById('scratch-in');
-  var res=document.getElementById('scratch-result');
+  var inp=document.getElementById('scratch-in'),res=document.getElementById('scratch-result');
+  function say(t,c){if(res){res.textContent=t;res.style.color=c;}}
   var code=(inp&&inp.value||'').trim().toUpperCase();
-  if(!code){if(res)res.innerHTML='<span style="color:#f87171">Enter a scratch code</span>';return;}
-  if(res)res.innerHTML='<span style="opacity:.7">⏳ Checking...</span>';
-  // Direct Supabase lookup
-  fetch(SU+'/rest/v1/scratch_codes?code=eq.'+encodeURIComponent(code)+'&limit=1',{
-    headers:{apikey:SK,Authorization:'Bearer '+SK}
-  }).then(function(r){return r.json();}).then(function(d){
-    var sc=Array.isArray(d)&&d[0];
-    if(!sc){
-      if(res)res.innerHTML='<span style="color:#f87171">❌ Code not recognised — check spelling</span>';
-      T('❌ Code not recognised','error');
-      // animate shake
-      try{var el=inp;anime({targets:el,translateX:[-6,6,-4,4,-2,2,0],duration:400,easing:'linear'});}catch(e){}
-      return;
-    }
-    if(sc.claimed_by){
-      if(res)res.innerHTML='<span style="color:#fbbf24">'+(sc.claimed_by===UID?'✅ You already claimed this':'❌ Already claimed by someone')+'</span>';
-      return;
-    }
-    if(sc.expiry&&Date.now()>sc.expiry){
-      if(res)res.innerHTML='<span style="color:#f87171">⌛ This code has expired</span>';return;
-    }
-    // Claim it
-    fetch(SU+'/rest/v1/scratch_codes?id=eq.'+sc.id+'&claimed_by=is.null',{
-      method:'PATCH',
-      headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify({claimed_by:UID,claimed_at:Date.now(),status:'pending'})
-    }).then(function(r){
-      if(r.ok||r.status===204){
-        var prize=sc.reward||'Prize';
-        if(res)res.innerHTML='<span style="color:#34d399">🎉 Claimed! '+prize+' — admin will approve</span>';
-        T('🎉 '+prize+' claimed!','success');
-        try{navigator.vibrate&&navigator.vibrate([10,50,20]);}catch(e){}
-        if(inp)inp.value='';
-        loadMyScratch();
-        // confetti
-        setTimeout(function(){
-          var colors=['#6366F1','#22d3ee','#10b981','#f59e0b'];
-          for(var i=0;i<20;i++){
-            var d=document.createElement('div');
-            d.style.cssText='position:fixed;top:50%;left:'+(20+Math.random()*60)+'%;width:8px;height:8px;background:'+colors[Math.floor(Math.random()*4)]+';border-radius:2px;z-index:2000;pointer-events:none;animation:confettiFall '+(0.8+Math.random()*0.6)+'s ease-in forwards';
-            document.body.appendChild(d);
-            setTimeout(function(){d.remove()},1500);
-          }
-        },100);
-      }else{
-        if(res)res.innerHTML='<span style="color:#f87171">Claim failed — try again</span>';
-      }
-    }).catch(function(){if(res)res.innerHTML='<span style="color:#f87171">Connection error</span>';});
-  }).catch(function(){
-    if(res)res.innerHTML='<span style="color:#f87171">Could not check code</span>';
-  });
+  if(!code){say('Enter a scratch code','#f87171');return;}
+  if(!UID){say('Sign in first','#f87171');return;}
+  say('⏳ Checking...','');
+  fetch(SU+'/rest/v1/rpc/claim_scratch',{method:'POST',headers:H(),body:JSON.stringify({scratch_code:code})}).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.ok){say('❌ '+((d&&d.msg)||'Could not check the code'),'#f87171');return;}
+    say('🎉 Claimed! '+d.reward+' — admin will approve','#34d399');T('🎉 '+d.reward+' claimed!','success');if(inp)inp.value='';loadMyScratch();
+  }).catch(function(){say('Connection error','#f87171');});
 };
 
 // ═══ PROMO CODE — fix result element ═══
@@ -5369,42 +5330,7 @@ function loadShops(){loadAllMerchants();}
 // RESTORED FUNCTIONS — claimScratch, redeemGiftCard, applyPromo, populateHome
 // ═══════════════════════════════════════════════════════════
 
-function claimScratch(){
-  var inp=document.getElementById('scratch-in');
-  var res=document.getElementById('scratch-result');
-  var code=(inp?inp.value:'').trim().toUpperCase();
-  if(!code){T('Enter a scratch code','error');return;}
-  if(res)res.innerHTML='<span style="opacity:.7">⏳ Checking...</span>';
-  fetch(SU+'/rest/v1/scratch_codes?code=eq.'+encodeURIComponent(code)+'&limit=1',{
-    headers:{apikey:SK,Authorization:'Bearer '+(TOK||SK)}
-  }).then(function(r){return r.json();}).then(function(d){
-    var sc=Array.isArray(d)&&d[0];
-    if(!sc){
-      if(res)res.innerHTML='<span style="color:#f87171">❌ Code not recognised — check spelling</span>';
-      T('Code not recognised','error');return;
-    }
-    if(sc.claimed_by){
-      if(res)res.innerHTML='<span style="color:#fbbf24">'+(sc.claimed_by===UID?'✅ Already claimed by you':'❌ Already claimed')+'</span>';return;
-    }
-    if(sc.expiry&&Date.now()>sc.expiry){
-      if(res)res.innerHTML='<span style="color:#f87171">⌛ Expired</span>';return;
-    }
-    fetch(SU+'/rest/v1/scratch_codes?id=eq.'+sc.id,{
-      method:'PATCH',
-      headers:{apikey:SK,Authorization:'Bearer '+(TOK||SK),'Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify({claimed_by:UID,claimed_at:Date.now(),status:'claimed'})
-    }).then(function(r){
-      if(r.ok||r.status===204){
-        var prize=sc.reward||'Prize';
-        if(res)res.innerHTML='<span style="color:#34d399">🎉 '+prize+' — claimed! Admin will approve.</span>';
-        T('🎉 '+prize+' claimed!','success');
-        if(inp)inp.value='';
-        try{navigator.vibrate&&navigator.vibrate([10,50,20]);}catch(e){}
-        setTimeout(function(){loadMyScratch&&loadMyScratch();},500);
-      }else{if(res)res.innerHTML='<span style="color:#f87171">Claim failed — try again</span>';}
-    }).catch(function(){if(res)res.innerHTML='<span style="color:#f87171">Connection error</span>';});
-  }).catch(function(){if(res)res.innerHTML='<span style="color:#f87171">Could not check code</span>';});
-}
+function claimScratch(){}
 
 function redeemGiftCard(){
   var inp=document.getElementById('gc-in')||document.getElementById('gift-code-in');
@@ -5414,25 +5340,12 @@ function redeemGiftCard(){
   if(!code){say('Enter your gift card code');return;}
   if(!UID){say('Sign in first');return;}
   if(res)res.textContent='⏳ Checking...';
-  get('gift_cards','code=eq.'+encodeURIComponent(code)+'&limit=1').then(function(d){
-    var gc=Array.isArray(d)&&d[0];
-    if(!gc)return say('❌ Gift card code not found');
-    if(gc.status!=='active'&&gc.status!=='approved')return say('❌ This card is not active yet');
-    if(gc.claimed===true||gc.redeemed_by)return say(gc.redeemed_by===UID?'You already redeemed this card':'❌ This code has already been used');
-    var pts=parseInt(gc.points||0)||Math.round((parseFloat(gc.amount||0)||0)*100);
-    if(!pts)return say('❌ This card has no value set — contact the shop');
-    pat('gift_cards','id=eq.'+gc.id+'&claimed=is.null',{claimed:true,redeemed_by:UID,redeemed_at:Date.now()}).then(function(){
-      get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
-        var c=Array.isArray(cs)&&cs[0];
-        if(!c)return say('✅ Code accepted — add a shop card to hold the points',true);
-        pat('cards','user_id=eq.'+UID+'&card_id=eq.'+encodeURIComponent(c.card_id),{points:(c.points||0)+pts}).then(function(){
-          say('🎁 '+pts+' points added to your card!',true);
-          if(typeof T==='function')T('🎁 '+pts+' points added','success');
-          if(inp)inp.value='';
-          if(typeof loadCards==='function')loadCards();
-        }).catch(function(e){say('Could not credit points: '+((e&&e.message)||'error'));});
-      });
-    }).catch(function(e){say('Could not redeem: '+((e&&e.message)||'error'));});
+  fetch(SU+'/rest/v1/rpc/redeem_gift_card',{method:'POST',headers:H(),body:JSON.stringify({gift_code:code})}).then(function(r){return r.json()}).then(function(d){
+    if(!d||d.ok!==true)return say((d&&d.msg)||'Could not check the code. Please try again.');
+    say(d.points+' points added to your card!',true);
+    if(typeof T==='function')T(d.points+' points added','success');
+    if(inp)inp.value='';
+    if(typeof loadCards==='function')loadCards();
   }).catch(function(e){say('Could not check the code: '+((e&&e.message)||'error'));});
 }
 
@@ -5500,18 +5413,12 @@ function _promoGrant(pc,kind,code,say,inputEl){
       }
       var pts=parseInt(pc.points||0)||0;
       if(!pts) return say('❌ This code has no points set — check it in Admin');
-      post('promo_redemptions',{user_id:UID,code:code,points:pts,created_at:Date.now()}).then(function(){
-        pat('promo_codes','code=eq.'+encodeURIComponent(code),{used_count:(pc.used_count||0)+1}).catch(function(){});
-        get('cards','user_id=eq.'+UID+'&order=added_at.asc&limit=1').then(function(cs){
-          var c=Array.isArray(cs)&&cs[0];
-          if(!c){ say('✅ Code accepted, but add a shop card first to hold the points', true); return; }
-          pat('cards','user_id=eq.'+UID+'&card_id=eq.'+encodeURIComponent(c.card_id),{points:(c.points||0)+pts}).then(function(){
-            say('🎉 '+pts+' points added!', true);
-            if(inputEl) inputEl.value='';
-            if(typeof T==='function') T('🎉 '+pts+' points added','success');
-            if(typeof loadCards==='function') loadCards();
-          }).catch(function(e){ say('Could not credit points: '+((e&&e.message)||'error')); });
-        });
+      post('promo_redemptions',{user_id:UID,code:code,points:pts,created_at:Date.now()}).then(function(d){
+        if(!Array.isArray(d)) return say('❌ '+((d&&d.message)||'Could not use this code'));
+        say('🎉 '+((d[0]&&d[0].points)||pts)+' points added!', true);
+        if(inputEl) inputEl.value='';
+        if(typeof T==='function') T('🎉 Points added','success');
+        if(typeof loadCards==='function') loadCards();
       }).catch(function(e){ say('Could not save redemption: '+((e&&e.message)||'error')); });
 
 }
@@ -5936,7 +5843,7 @@ function confirmDeleteAccount(){
     del('gift_cards','user_id=eq.'+UID),
     del('merchant_customers','user_id=eq.'+UID),
     del('job_unlocks','user_id=eq.'+UID),
-    del('scratch_codes','user_id=eq.'+UID)
+    fetch(SU+'/rest/v1/rpc/people_forget_me',{method:'POST',headers:H(),body:'{}'})
   ];
   Promise.allSettled(tasks).then(function(){
     // delete the user profile row itself
@@ -6572,8 +6479,8 @@ function confirmDeleteAccount(){
   function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
   setTimeout(function(){
     if(typeof get!=='function') return;
-    get('receipts','receipt_no=eq.'+encodeURIComponent(ref)+'&limit=1').then(function(d){
-      var r=Array.isArray(d)&&d[0];
+    fetch(SU+'/rest/v1/rpc/public_receipt',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({ref:ref})}).then(function(q){return q.json()}).then(function(d){
+      var r=d&&d.receipt_no?d:null;
       if(!r){ show('<div style="max-width:420px;margin:40px auto;text-align:center;color:#5a5772"><div style="font-size:38px">🧾</div><div style="font-weight:800;margin-top:8px">Receipt not found</div><div style="font-size:13px;margin-top:6px">Reference '+esc(ref)+'</div></div>'); return; }
       var items='';
       try{
@@ -7045,6 +6952,136 @@ function confirmDeleteAccount(){
   setInterval(SLFIX.decorate, 6000);      // covers fields added later
 })();
 
+</script>
+
+<!-- ═══ PEOPLE: chat, voice and video calls + COMMUNITY CAUSES ═══ -->
+<style>
+.pc-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;color:var(--text)}
+.pc-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit}
+.pc-av{width:46px;height:46px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex-shrink:0}
+.pc-b{border:none;border-radius:12px;padding:12px 16px;min-height:44px;font-weight:800;font-size:14px;cursor:pointer;background:var(--purple);color:#fff;font-family:inherit}
+.pc-b.g{background:var(--bg);color:var(--text);border:1px solid var(--border)}.pc-b.r{background:#b91c1c}.pc-b.gr{background:#047857}
+.pc-in{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:var(--text);font-family:inherit}
+.pc-full{position:fixed;inset:0;z-index:100060;background:var(--bg);display:none;flex-direction:column;color:var(--text)}.pc-full.on{display:flex}
+.pc-top{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--card);border-bottom:1px solid var(--border)}
+.pc-ib{width:44px;height:44px;border:none;border-radius:12px;background:var(--bg);font-size:19px;cursor:pointer;color:var(--text);flex-shrink:0}
+.pc-msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.pc-m{max-width:80%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);align-self:flex-start}
+.pc-m.me{align-self:flex-end;background:var(--purple);color:#fff;border-color:transparent}.pc-m small{display:block;font-size:11px;opacity:.75;text-align:right;margin-top:2px}
+.pc-send{display:flex;gap:8px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--border)}
+#pc-call{background:#0f0c29;color:#fff;z-index:100070;align-items:center;justify-content:space-between}
+#pc-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#pc-local{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:104px;height:146px;object-fit:cover;border-radius:14px;background:#222}
+.pc-cb{width:62px;height:62px;border-radius:50%;border:none;font-size:24px;cursor:pointer;background:rgba(255,255,255,.22);color:#fff}
+</style>
+<div class="pc-full" id="pc-chat" role="dialog" aria-label="Chat">
+  <div class="pc-top"><button class="pc-ib" onclick="PC.close()" aria-label="Back">←</button><div id="pc-name" style="flex:1;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+  <button class="pc-ib" onclick="PC.call('audio')" aria-label="Voice call">📞</button><button class="pc-ib" onclick="PC.call('video')" aria-label="Video call">🎥</button><button class="pc-ib" onclick="PC.more()" aria-label="Block, report or remove">⋮</button></div>
+  <div id="pc-more" style="display:none;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap"></div>
+  <div class="pc-msgs" id="pc-msgs" aria-live="polite"></div>
+  <div class="pc-send"><input class="pc-in" id="pc-text" maxlength="2000" placeholder="Message" autocomplete="off" onkeydown="if(event.key==='Enter')PC.send()"><button class="pc-b" onclick="PC.send()">Send</button></div>
+</div>
+<div class="pc-full" id="pc-call" role="dialog" aria-label="Call">
+  <video id="pc-remote" autoplay playsinline></video><video id="pc-local" autoplay playsinline muted></video>
+  <div style="position:relative;text-align:center;margin-top:90px;text-shadow:0 1px 6px #000"><div id="pc-cname" style="font-size:26px;font-weight:900"></div><div id="pc-cst" role="status" style="font-size:15px;margin-top:6px"></div></div>
+  <div id="pc-cbtns" style="position:relative;display:flex;gap:18px;margin-bottom:calc(48px + env(safe-area-inset-bottom,0px))"></div>
+</div>
+<script>
+var PC=(function(){
+  var LINKS=[],CUR=null,CALL=null,SEEN={},timer=null,ring=null,down=false,$=function(i){return document.getElementById(i)};
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+  function rpc(f,b){return fetch(SU+'/rest/v1/rpc/'+f,{method:'POST',headers:H(),body:JSON.stringify(b||{})}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j})})}
+  function on(n){var s=$(n+'-screen');return!!(s&&s.classList.contains('on'))}
+  function agreed(){try{return localStorage.getItem('pc_ok')==='1'}catch(x){return false}}
+  function agree(){try{localStorage.setItem('pc_ok','1')}catch(x){}render()}
+  function myId(){return (typeof PROF!=='undefined'&&PROF&&PROF.loyalty_id)||''}
+  function render(){
+    var el=$('people-body');if(!el)return;
+    if(!agreed()){el.innerHTML='<div class="pc-card"><div style="font-weight:900;font-size:18px">Before you chat</div><div style="font-size:14px;line-height:1.6;margin:8px 0 14px">Be kind and keep it legal. No bullying, threats, scams or sexual content.<br><br>Never send bank details, passwords or codes.<br><br>You can block or report anyone. If you report someone, our team can see your last 20 messages with them.</div><button class="pc-b" style="width:100%" onclick="PC.agree()">I agree</button></div>';return}
+    if(document.activeElement&&document.activeElement.id==='pc-add')return paintList();
+    el.innerHTML='<div class="pc-card"><div style="font-weight:800">Add someone</div><div style="font-size:13px;color:var(--sub);margin:4px 0 10px">Ask for their Stashlo ID. They must accept before you can chat.</div><div style="display:flex;gap:8px"><input class="pc-in" id="pc-add" placeholder="SL-XXXXXX" maxlength="20" autocapitalize="characters" aria-label="Their Stashlo ID"><button class="pc-b" onclick="PC.add()">Add</button></div><div id="pc-addmsg" role="status" style="font-size:13px;font-weight:700;margin-top:8px"></div><div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--sub)"><span style="flex:1">Your ID: <b style="color:var(--text)">'+e(myId()||'not ready yet')+'</b></span><button class="pc-b g" onclick="PC.share()">Share my ID</button></div></div><div id="pc-list"></div>';
+    paintList();
+  }
+  function paintList(){
+    var el=$('pc-list');if(!el)return;
+    if(down){el.innerHTML='<div class="pc-card">Chat is not available right now. Please try again later.</div>';return}
+    el.innerHTML=LINKS.length?LINKS.map(function(k){
+      var n=e(k.name||'Stashlo user'),b='<div class="pc-av" aria-hidden="true">'+e((k.name||'S').charAt(0).toUpperCase())+'</div>';
+      if(k.incoming)return'<div class="pc-card"><div class="pc-row" style="cursor:default">'+b+'<div><b>'+n+'</b><div style="font-size:13px;color:var(--sub)">wants to chat with you</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="pc-b gr" style="flex:1" onclick="PC.act(\''+k.id+'\',\'accept\')">Accept</button><button class="pc-b g" onclick="PC.act(\''+k.id+'\',\'remove\')">Ignore</button><button class="pc-b r" onclick="PC.act(\''+k.id+'\',\'block\')">Block</button></div></div>';
+      if(k.status==='pending')return'<div class="pc-card pc-row" style="cursor:default">'+b+'<div style="flex:1"><b>'+n+'</b><div style="font-size:13px;color:var(--sub)">Waiting for them to accept</div></div><button class="pc-b g" onclick="PC.act(\''+k.id+'\',\'remove\')">Cancel</button></div>';
+      if(k.status==='blocked')return'<div class="pc-card pc-row" style="cursor:default">'+b+'<div style="flex:1"><b>'+n+'</b><div style="font-size:13px;color:var(--sub)">Blocked</div></div><button class="pc-b g" onclick="PC.act(\''+k.id+'\',\'unblock\')">Unblock</button></div>';
+      return'<button class="pc-card pc-row" onclick="PC.open(\''+k.id+'\')">'+b+'<div style="flex:1;min-width:0"><b>'+n+'</b><div style="font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(k.last||'Say hello')+'</div></div>'+(k.unread>0?'<span style="background:#b91c1c;color:#fff;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:800">'+(+k.unread)+'</span>':'')+'</button>'}).join(''):'<div class="pc-card" style="text-align:center;color:var(--sub);font-size:14px">No one here yet. Add a friend with their Stashlo ID, or share yours.</div>';
+  }
+  function poll(){
+    clearTimeout(timer);
+    if(typeof TOK==='undefined'||!TOK||!UID||document.hidden){timer=setTimeout(poll,5000);return Promise.resolve()}
+    return rpc('people_poll').then(function(d){
+      down=false;LINKS=(d&&d.people)||[];
+      var n=LINKS.reduce(function(s,k){return s+(k.status==='accepted'?+k.unread||0:0)+(k.incoming?1:0)},0);
+      document.querySelectorAll('.pc-dot').forEach(function(x){x.style.display=n?'inline-block':'none';x.textContent=n>99?'99+':n});
+      if(on('people'))paintList();
+      if(CUR){var k=LINKS.filter(function(x){return x.id===CUR.id})[0];if(!k||k.status!=='accepted')close();else if(k.unread>0||CUR.n!==k.at){CUR.n=k.at;msgs()}}
+      if(d&&d.call&&!CALL&&!SEEN[d.call.id])incoming(d.call);
+    }).catch(function(){down=true;if(on('people'))paintList()}).then(function(){
+      var live=LINKS.some(function(k){return k.status==='accepted'});
+      clearTimeout(timer);timer=setTimeout(poll,down?60000:CUR?2500:on('people')?4000:live?7000:45000)});
+  }
+  function add(){var v=$('pc-add').value.trim(),m=$('pc-addmsg');if(!v){m.textContent='Type their Stashlo ID';return}m.textContent='Sending…';
+    rpc('people_add',{p_lid:v}).then(function(r){m.textContent=r.msg;if(r.ok){$('pc-add').value='';$('pc-add').blur();poll()}}).catch(function(x){m.textContent=x.message})}
+  function act(id,a){if(a==='block'&&!confirm('Block this person? They will not be able to message or call you.'))return;if(a==='remove'&&CUR&&!confirm('Remove this person and delete the whole chat for both of you?'))return;
+    rpc('people_act',{p_link:id,p_act:a}).then(function(r){if(!r.ok)T(r.msg,'error');if(a!=='accept'&&a!=='unblock')close();poll()}).catch(function(x){T(x.message,'error')})}
+  function share(){var t='Chat with me on Stashlo. My Stashlo ID is '+myId();if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){T('Copied')},function(){T(t)});else T(t)}
+  function open(id){var k=LINKS.filter(function(x){return x.id===id})[0];if(!k)return;CUR={id:id,name:k.name,n:k.at};$('pc-name').textContent=k.name;$('pc-more').style.display='none';$('pc-msgs').innerHTML='';$('pc-text').value='';$('pc-chat').classList.add('on');msgs();poll()}
+  function close(){CUR=null;$('pc-chat').classList.remove('on')}
+  function msgs(){if(!CUR)return;var id=CUR.id;
+    get('people_msgs','link_id=eq.'+id+'&order=created_at.desc&limit=100').then(function(d){if(!CUR||CUR.id!==id||!Array.isArray(d))return;var b=$('pc-msgs');
+      b.innerHTML=d.length?d.reverse().map(function(m){var me=m.sender===UID;return'<div class="pc-m'+(me?' me':'')+'">'+e(m.body)+'<small>'+new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(me?(m.read_at?' · Read':' · Sent'):'')+'</small></div>'}).join(''):'<div style="margin:auto;color:var(--sub);font-size:14px">No messages yet</div>';b.scrollTop=b.scrollHeight;
+      if(d.some(function(m){return m.sender!==UID&&!m.read_at}))rpc('people_read',{p_link:id}).catch(function(){})}).catch(function(){})}
+  function send(){var i=$('pc-text'),t=i.value.trim();if(!t||!CUR||i.disabled)return;i.disabled=true;
+    rpc('people_send',{p_link:CUR.id,p_body:t}).then(function(r){if(r.ok)i.value='';else T(r.msg,'error');msgs()}).catch(function(){T('Not sent. Check your connection and try again.','error')}).then(function(){i.disabled=false;i.focus()})}
+  function more(){var m=$('pc-more');if(m.style.display==='flex'){m.style.display='none';return}m.style.display='flex';var id=CUR.id;m.innerHTML='<button class="pc-b r" onclick="PC.report()">Report and block</button><button class="pc-b g" onclick="PC.act(\''+id+'\',\'block\')">Block</button><button class="pc-b g" onclick="PC.act(\''+id+'\',\'remove\')">Remove and delete chat</button>'}
+  function report(){var r=prompt('What is wrong? Our team will see your last 20 messages with this person.');if(r===null||!CUR)return;rpc('people_report',{p_link:CUR.id,p_reason:r}).then(function(x){T(x.ok?'Reported and blocked. Thank you.':x.msg);close();poll()}).catch(function(x){T(x.message,'error')})}
+
+  /* ── calls ── */
+  function beep(){stopBeep();try{var A=new(window.AudioContext||window.webkitAudioContext)();var f=function(){var o=A.createOscillator(),g=A.createGain();o.frequency.value=480;g.gain.value=.12;o.connect(g);g.connect(A.destination);o.start();o.stop(A.currentTime+.9);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(x){}};f();ring={A:A,t:setInterval(f,2500)}}catch(x){}}
+  function stopBeep(){if(ring){clearInterval(ring.t);try{ring.A.close()}catch(x){}ring=null}try{navigator.vibrate&&navigator.vibrate(0)}catch(x){}}
+  function st(t){$('pc-cst').textContent=t}
+  function btns(a){$('pc-cbtns').innerHTML=a.map(function(b){return'<button class="pc-cb" aria-label="'+b[1]+'" style="'+(b[3]||'')+'" onclick="'+b[2]+'">'+b[0]+'</button>'}).join('')}
+  function liveBtns(){var v=CALL&&CALL.kind==='video';btns([[CALL.muted?'🔇':'🎙️',CALL.muted?'Unmute':'Mute','PC.mute()']].concat(v?[[CALL.camOff?'🚫':'📷',CALL.camOff?'Camera on':'Camera off','PC.cam()']]:[]).concat([['✕','End call','PC.end()','background:#dc2626']]))}
+  function show(name,kind){$('pc-cname').textContent=name;$('pc-remote').style.display=$('pc-local').style.display=kind==='video'?'block':'none';$('pc-call').classList.add('on')}
+  function media(kind){if(!navigator.mediaDevices||!window.RTCPeerConnection)return Promise.reject(new Error('Calls do not work in this browser. Try Chrome or Safari.'));
+    return navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'?{facingMode:'user',width:{ideal:640}}:false}).catch(function(x){throw new Error(x.name==='NotAllowedError'?'Please allow the microphone'+(kind==='video'?' and camera':'')+' to make calls.':'No working microphone'+(kind==='video'?' or camera':'')+' found.')})}
+  function peer(c,s){var p=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});c.pc=p;c.stream=s;s.getTracks().forEach(function(t){p.addTrack(t,s)});$('pc-local').srcObject=s;
+    p.ontrack=function(v){$('pc-remote').srcObject=v.streams[0]};
+    p.onconnectionstatechange=function(){if(CALL!==c)return;if(p.connectionState==='connected'){c.ok=true;c.t0=c.t0||Date.now();st('Connected')}else if(p.connectionState==='disconnected')st('Reconnecting…');else if(p.connectionState==='failed')end(c.ok?'Connection lost':'Could not connect. Try again with both phones on Wi-Fi.')};return p}
+  function gathered(p){return new Promise(function(ok){if(p.iceGatheringState==='complete')return ok();var t=setTimeout(ok,3000);p.addEventListener('icegatheringstatechange',function(){if(p.iceGatheringState==='complete'){clearTimeout(t);ok()}})}).then(function(){return JSON.stringify(p.localDescription)})}
+  function call(kind){if(CALL||!CUR)return;var c=CALL={kind:kind,out:true};show(CUR.name,kind);st('Starting…');liveBtns();var link=CUR.id;
+    media(kind).then(function(s){if(CALL!==c){s.getTracks().forEach(function(t){t.stop()});return}var p=peer(c,s);return p.createOffer().then(function(o){return p.setLocalDescription(o)}).then(function(){return gathered(p)}).then(function(o){if(CALL===c)return rpc('people_call',{p_link:link,p_kind:kind,p_offer:o})}).then(function(r){if(!r)return;if(!r.ok)throw new Error(r.msg);if(CALL!==c){rpc('people_call_do',{p_id:r.id,p_act:'end'}).catch(function(){});return}c.id=r.id;c.t=Date.now();st('Ringing…');watch(c)})}).catch(function(x){if(CALL===c)end(x.message)})}
+  function watch(c){if(CALL!==c)return;rpc('people_call_do',{p_id:c.id,p_act:'status'}).then(function(r){if(CALL!==c)return;
+      if(r.status==='live'&&c.out&&r.answer&&!c.set){c.set=true;st('Connecting…');return c.pc.setRemoteDescription(JSON.parse(r.answer))}
+      if(r.status==='declined')return end('Call declined');if(r.status==='ended'||r.status==='missed')return end('Call ended');
+      if(r.status==='ringing'&&c.out&&Date.now()-c.t>45000)return end('No answer')}).catch(function(){}).then(function(){if(CALL===c)setTimeout(function(){watch(c)},c.ok?4000:1500)})}
+  function incoming(d){SEEN[d.id]=1;var c=CALL={id:d.id,kind:d.kind==='video'?'video':'audio',offer:d.offer,out:false,t:Date.now()};show(d.name,c.kind);st(c.kind==='video'?'Video call':'Voice call');btns([['✕','Decline','PC.decline()','background:#dc2626'],['📞','Answer','PC.answer()','background:#059669']]);beep();watch(c);setTimeout(function(){if(CALL===c&&!c.pc&&!c.ans)end('Missed call')},46000)}
+  function answer(){var c=CALL;if(!c||c.ans)return;c.ans=true;stopBeep();st('Connecting…');liveBtns();
+    media(c.kind).then(function(s){if(CALL!==c){s.getTracks().forEach(function(t){t.stop()});return}var p=peer(c,s);return p.setRemoteDescription(JSON.parse(c.offer)).then(function(){return p.createAnswer()}).then(function(a){return p.setLocalDescription(a)}).then(function(){return gathered(p)}).then(function(a){if(CALL===c)return rpc('people_call_do',{p_id:c.id,p_act:'answer',p_answer:a})}).then(function(r){if(r&&r.status!=='live')end('Call ended')})}).catch(function(x){if(CALL===c)end(x.message)})}
+  function decline(){var c=CALL;if(c)rpc('people_call_do',{p_id:c.id,p_act:'decline'}).catch(function(){});stop('')}
+  function end(m){var c=CALL;if(c&&c.id)rpc('people_call_do',{p_id:c.id,p_act:'end'}).catch(function(){});stop(m||'Call ended')}
+  function stop(m){var c=CALL;CALL=null;stopBeep();if(c){if(c.pc)try{c.pc.close()}catch(x){}if(c.stream)c.stream.getTracks().forEach(function(t){t.stop()})}$('pc-remote').srcObject=$('pc-local').srcObject=null;$('pc-call').classList.remove('on');if(m)T(m)}
+  function mute(){if(!CALL||!CALL.stream)return;CALL.muted=!CALL.muted;CALL.stream.getAudioTracks().forEach(function(t){t.enabled=!CALL.muted});liveBtns()}
+  function cam(){if(!CALL||!CALL.stream)return;CALL.camOff=!CALL.camOff;CALL.stream.getVideoTracks().forEach(function(t){t.enabled=!CALL.camOff});liveBtns()}
+  window.addEventListener('pagehide',function(){if(CALL&&CALL.id)try{fetch(SU+'/rest/v1/rpc/people_call_do',{method:'POST',headers:H(),keepalive:true,body:JSON.stringify({p_id:CALL.id,p_act:'end'})})}catch(x){}});
+
+  /* ── causes ── */
+  function causes(){var el=$('causes-list');if(!el)return;rpc('cause_list').then(function(d){
+      el.innerHTML=(d||[]).length?d.map(function(c){var ok=/^https:\/\//.test(c.link||''),h='';try{h=ok?new URL(c.link).hostname.replace(/^www\./,''):''}catch(x){ok=false}
+        return'<div class="pc-card"><div style="font-weight:900;font-size:17px">'+e(c.title)+'</div>'+(c.status==='pending'?'<div style="font-size:13px;font-weight:700;color:#b45309;margin-top:4px">Waiting for our team to check it</div>':'')+'<div style="font-size:13px;color:var(--sub);margin-top:4px">'+e(c.organiser||'')+(c.charity_no?' · Charity no. '+e(c.charity_no):'')+'</div><div style="font-size:14px;line-height:1.5;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere">'+e(c.story||'')+'</div>'+(c.status==='live'?'<div style="display:flex;gap:8px;flex-wrap:wrap">'+(ok?'<a class="pc-b gr" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener noreferrer" href="'+e(c.link)+'">Donate at '+e(h)+'</a>':'')+'<button class="pc-b g" aria-pressed="'+!!c.mine+'" onclick="PC.cheer(\''+c.id+'\')">'+(c.mine?'❤️':'🤍')+' '+(+c.cheers||0)+'</button></div>':'')+'</div>'}).join(''):'<div class="pc-card" style="text-align:center;color:var(--sub);font-size:14px">No causes yet. Suggest the first one.</div>'}).catch(function(){el.innerHTML='<div class="pc-card">Causes are not available right now. Please try again later.</div>'})}
+  function cheer(id){rpc('cause_cheer',{p_id:id}).then(causes).catch(function(){})}
+  function suggest(){var g=function(i){return $(i).value.trim()},m=$('cz-msg'),l=g('cz-link');if(g('cz-title').length<3){m.textContent='Give it a name';return}if(!/^https:\/\/\S+\.\S+/.test(l)){m.textContent='Add the official donation page. It must start with https://';return}
+    m.textContent='Sending…';post('causes',{title:g('cz-title'),organiser:g('cz-org')||null,charity_no:g('cz-no')||null,story:g('cz-story')||null,link:l,status:'pending',created_by:UID}).then(function(r){if(!Array.isArray(r))throw new Error((r&&r.message)||'Could not send');m.textContent='Thank you. We will check it before it goes live.';['cz-title','cz-org','cz-no','cz-story','cz-link'].forEach(function(i){$(i).value=''});causes()}).catch(function(x){m.textContent=x.message})}
+
+  var _g=goTab;goTab=function(n){_g(n);if(n==='people'){render();poll()}if(n==='causes')causes()};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});setTimeout(poll,4000);
+  return{agree:agree,add:add,act:act,share:share,open:open,close:close,send:send,more:more,report:report,call:call,answer:answer,decline:decline,end:function(){end()},mute:mute,cam:cam,cheer:cheer,suggest:suggest,poll:poll}
+})();
 </script>
 </body>
 </html>
