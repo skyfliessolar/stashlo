@@ -1431,6 +1431,7 @@ function login(){
     adminSession(d).then(showApp).catch(function(x){TOK=null;localStorage.removeItem('ad_s');const er=document.getElementById('auth-error');er.textContent=(x&&x.message)||'Sign in failed';er.style.display='block';});
   }).catch(()=>{b.textContent='Sign in securely';b.disabled=false;const er=document.getElementById('auth-error');er.textContent='Connection error';er.style.display='block'})
 }
+function secCode(n){var c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='';while(o.length<n){var v=crypto.getRandomValues(new Uint8Array(1))[0];if(v<248)o+=c[v%31]}return o}
 function adminSession(d){
   // The database decides who is an admin. This page holds no master key.
   return fetch(SU+'/rest/v1/rpc/is_admin',{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+d.access_token,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(function(ok){
@@ -2352,7 +2353,7 @@ function gcApprove(id,src){
   if(src==='r'){
     const r=(window._GCR||[]).find(x=>x.id===id);if(!r)return;
     if(!confirm('Confirm £'+r.amount+' RECEIVED? '+r.points+' points will be credited.'))return;
-    const code='GC-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    const code='GC-'+secCode(10);
     sget('cards','user_id=eq.'+r.user_id+'&order=added_at.asc&limit=1').then(cs=>{
       const c=Array.isArray(cs)&&cs[0];
       if(!c){T('User has no loyalty card yet','error');return}
@@ -2366,7 +2367,7 @@ function gcApprove(id,src){
   }
   const g=(window._GCARDS||[]).find(x=>x.id===id);if(!g)return;
   if(!confirm('Confirm £'+g.amount+' has been RECEIVED? This activates the card and credits '+g.points+' pts.'))return;
-  const code='GC-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const code='GC-'+secCode(10);
   spat('gift_cards','id=eq.'+id,{status:'active',code:code,decided_at:Date.now()}).then(()=>{
     // NOTE: points are credited when the CODE is redeemed in the customer app — not here.
     // Crediting at approval as well would hand out the value twice.
@@ -2802,7 +2803,7 @@ function genGiftCards(){
   var val=parseFloat((document.getElementById('gc-val')||{}).value||10);
   var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var cards=[];
-  for(var i=0;i<n;i++){var cd='GFT-';for(var j=0;j<8;j++)cd+=chars[Math.floor(Math.random()*chars.length)];cards.push({code:cd,value:val,created_at:Date.now()});}
+  for(var i=0;i<n;i++){var cd='GFT-';cd+=secCode(10);cards.push({code:cd,value:val,created_at:Date.now()});}
   spost('gift_cards',cards).then(function(){
     document.getElementById('gc-out').textContent=cards.map(function(x){return x.code}).join('  ');
     T(n+' gift cards £'+val.toFixed(2)+' each generated','success');
@@ -2863,7 +2864,7 @@ function genScratch(){
   var mf=document.getElementById('scg-merchant-id');
   if(mf)mf.style.display=prizeType==='merchant'?'block':'none';
   var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  for(var i=0;i<n;i++){var cd='STX-';for(var j=0;j<6;j++)cd+=chars[Math.floor(Math.random()*chars.length)];codes.push({code:cd,reward:reward,value:val,status:'unclaimed',expiry:Date.now()+90*86400000,created_at:Date.now()});}
+  for(var i=0;i<n;i++){var cd='STX-';cd+=secCode(10);codes.push({code:cd,reward:reward,value:val,status:'unclaimed',expiry:Date.now()+90*86400000,created_at:Date.now()});}
   spost('scratch_codes',codes).then(function(){
     document.getElementById('scg-out').textContent=codes.map(function(x){return x.code}).join('  ');
     T(n+' codes generated - print these on your products','success');logAudit('gen_scratch',n+' codes');
@@ -3838,7 +3839,7 @@ try{
       <div class="field"><label class="field-label">Description</label><input id="gm-inv-desc" class="gm-in"></div>
       <div class="field"><label class="field-label">Amount (£)</label><input id="gm-inv-amt" type="number" step="0.01" class="gm-in"></div>
       <div class="field"><label class="field-label">Status</label>
-        <select id="gm-inv-status" class="gm-in"><option value="pending">⏳ Pending</option><option value="paid">✅ Paid</option><option value="void">🚫 Void (hidden from merchant)</option></select></div>
+        <select id="gm-inv-status" class="gm-in"><option value="pending">⏳ Pending</option><option value="reported">Shop says paid, please check</option><option value="paid">✅ Paid</option><option value="void">🚫 Void (hidden from merchant)</option></select></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 14px"><input type="checkbox" id="gm-inv-notify" checked> Notify merchant about this change</label>
       <button class="btn btn-purple" onclick="gmSaveInvoice()">💾 Save Changes</button>
       <button class="btn btn-gray" onclick="closeModal('gmInvModal')">Cancel</button>
@@ -3950,8 +3951,8 @@ renderBilling=function(){
   if(!BILLING.length){el.innerHTML='<div class="empty"><div class="empty-ico">💰</div><div class="empty-txt">No billing records yet<br>Tap + Charge to add</div></div>';return;}
   el.innerHTML=BILLING.map(function(b){
     var st=b.status||'pending';
-    var col=st==='paid'?'var(--green)':st==='pending'?'var(--amber)':'#94a3b8';
-    var bc=st==='paid'?'b-green':st==='pending'?'b-amber':'b-red';
+    var col=st==='paid'?'var(--green)':(st==='pending'||st==='reported')?'var(--amber)':'#94a3b8';
+    var bc=st==='paid'?'b-green':(st==='pending'||st==='reported')?'b-amber':'b-red';
     return '<div class="ic" style="border-left:4px solid '+col+';'+(st==='void'?'opacity:.55':'')+'">'
       +'<div class="ic-row"><div>'
       +'<div class="ic-name">'+gmEsc(b.merchant_name||'Merchant')+'</div>'
@@ -3959,7 +3960,7 @@ renderBilling=function(){
       +'<div class="ic-sub">'+(b.created_at?new Date(b.created_at).toLocaleDateString('en-GB'):'')+(b.updated_at?' · edited '+new Date(b.updated_at).toLocaleDateString('en-GB'):'')+'</div>'
       +'</div><div style="text-align:right">'
       +'<div style="font-size:18px;font-weight:800;color:var(--purple);'+(st==='void'?'text-decoration:line-through':'')+'">£'+parseFloat(b.amount||0).toFixed(2)+'</div>'
-      +'<div class="badge '+bc+'" style="margin-top:4px">'+st+'</div></div></div>'
+      +'<div class="badge '+bc+'" style="margin-top:4px">'+(st==='reported'?'shop says paid':st)+'</div></div></div>'
       +'<div class="gm-inv-btns">'
       +'<button style="background:#ede9fe;color:#5b21b6" onclick="gmEditInvoice(\''+b.id+'\')">✏️ Edit</button>'
       +(st!=='paid'?'<button style="background:#dcfce7;color:#166534" onclick="gmInvStatus(\''+b.id+'\',\'paid\')">✅ Mark paid</button>':'<button style="background:#fef3c7;color:#92400e" onclick="gmInvStatus(\''+b.id+'\',\'pending\')">↩ Unpaid</button>')

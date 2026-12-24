@@ -2224,16 +2224,15 @@ function loadAccounting(){
     const due=M_INVOICES.filter(i=>i.status==="pending").reduce((a,i)=>a+(parseFloat(i.amount)||0),0);
     txt("acc-due","\u00a3"+due.toFixed(2));
     const el=document.getElementById("invoice-list");if(!el)return;
-    el.innerHTML=M_INVOICES.length?M_INVOICES.map(i=>'<div class="ic"><div class="ic-row"><div><div class="ic-name">\ud83e\uddfe '+(i.description||"Invoice")+'</div><div class="ic-sub">'+(i.created_at?new Date(i.created_at).toLocaleDateString():"")+' \u00b7 '+(i.status==="paid"?"\u2705 Paid":"\u23f3 Pending")+'</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;color:var(--purple)">\u00a3'+parseFloat(i.amount||0).toFixed(2)+'</div>'+(i.status==="pending"?'<button class="btn-xs btn-green" onclick="payInvoice(\''+i.id+'\','+(i.amount||0)+')">Pay</button>':"")+'</div></div></div>').join("")
+    el.innerHTML=M_INVOICES.length?M_INVOICES.map(i=>'<div class="ic"><div class="ic-row"><div><div class="ic-name">\ud83e\uddfe '+(i.description||"Invoice")+'</div><div class="ic-sub">'+(i.created_at?new Date(i.created_at).toLocaleDateString():"")+' \u00b7 '+(i.status==="paid"?"\u2705 Paid":i.status==="reported"?"Waiting for Stashlo to confirm":"\u23f3 To pay")+'</div></div><div style="display:flex;align-items:center;gap:8px"><div style="font-weight:800;color:var(--purple)">\u00a3'+parseFloat(i.amount||0).toFixed(2)+'</div>'+(i.status==="pending"?'<button class="btn-xs btn-green" onclick="payInvoice(\''+i.id+'\','+(i.amount||0)+')">Pay</button>':"")+'</div></div></div>').join("")
     :'<div style="text-align:center;padding:16px;color:var(--ink3);font-size:13px">No invoices from Stashlo yet</div>';
   }).catch(()=>{});
 }
 function payInvoice(id,amount){
-  const method=prompt("Pay \u00a3"+amount+" via:\n1 = Apple Pay\n2 = Card\n3 = Bank Transfer","1");
-  if(!method)return;
-  const m={1:"Apple Pay",2:"Card",3:"Bank Transfer"}[method]||"Card";
-  pat("merchant_billing","id=eq."+id,{status:"paid"})
-  .then(()=>{T("\u2705 \u00a3"+amount+" paid via "+m,"success");loadAccounting();}).catch(()=>T("Payment failed","error"));
+  // This button takes no money. It tells Stashlo the shop has paid, and Stashlo confirms it.
+  if(!confirm("Have you already paid Stashlo \u00a3"+amount+"?\n\nThis does not take a payment. Stashlo will check it arrived, then mark the invoice as paid."))return;
+  pat("merchant_billing","id=eq."+id,{status:"reported"})
+  .then(()=>{T("Thanks. Stashlo will confirm your payment.","success");loadAccounting();}).catch(()=>T("Could not send. Please try again.","error"));
 }
 
 // ===== AI SUGGEST REPLY (auto-handle customer chats) =====
@@ -3262,11 +3261,11 @@ function posGuard(){
   }
 }
 function requestPOS(){
-  if(!confirm('Subscribe to Stashlo EPOS for 15 GBP/month? Payment is taken now and admin will activate your till.'))return;
-  post('merchant_billing',{merchant_id:MID,merchant_name:MDATA.name||'',amount:15,description:'EPOS subscription (monthly)',status:'paid',created_at:Date.now()})
+  if(!confirm('Ask to subscribe to Stashlo EPOS for 15 GBP/month? No payment is taken now. You will get an invoice, and Stashlo will activate your till.'))return;
+  post('merchant_billing',{merchant_id:MID,merchant_name:MDATA.name||'',amount:15,description:'EPOS subscription (monthly)',status:'pending',created_at:Date.now()})
   .then(function(){
     MDATA.pos_requested=true;posGuard();
-    T('💳 Paid — awaiting admin activation','success');
+    T('Request sent. Stashlo will activate your till.','success');
     return pat('merchants','id=eq.'+MID,{pos_requested:true});
   })
   .catch(function(){T('Payment record failed','error');})
