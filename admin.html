@@ -482,6 +482,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
     <input type="email" id="email" class="auth-inp" placeholder="Admin email address">
     <input type="password" id="password" class="auth-inp" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
     <button class="auth-btn" onclick="login()">Sign in securely</button>
+    <button type="button" onclick="adminForgot()" style="background:none;border:none;color:#4f46e5;font-size:14px;font-weight:700;min-height:44px;width:100%;cursor:pointer;margin-top:4px">Forgot password?</button>
     <div class="auth-err" id="auth-error"></div>
   </div>
 </div>
@@ -1423,6 +1424,12 @@ window.addEventListener('load',()=>{
   },900);
 });
 
+function adminForgot(){
+  var e=V('email'),er=document.getElementById('auth-error');er.style.display='block';
+  if(!e){er.textContent='Type your email first';return}
+  er.textContent='Sending…';
+  fetch(SU+'/auth/v1/recover',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email:e})}).then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(function(){er.textContent='If that email has an account, a reset link is on its way. Check spam too.'}).catch(function(x){er.textContent=x.message||'Could not send it'});
+}
 function login(){
   const e=V('email'),p=document.getElementById('password').value;
   if(!e||!p){showErr('auth-error','Enter email and password');document.getElementById('auth-error').style.display='block';return}

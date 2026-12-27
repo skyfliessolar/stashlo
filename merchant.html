@@ -1498,7 +1498,7 @@ function login(){
 function resetPw(){
   const email=V("email");if(!email){showAuthErr("Enter your email first");return}
   fetch(SU+"/auth/v1/recover",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email})})
-  .then(()=>showAuthErr("✅ Check email for reset link",true)).catch(()=>showAuthErr("Failed"))
+  .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(()=>showAuthErr("✅ If that email has an account, a reset link is on its way. Check spam too.",true)).catch(x=>showAuthErr(x.message||"Could not send reset email"))
 }
 function register(){
   const name=V("r-name"),email=V("r-email"),pw=document.getElementById("r-pw").value;
