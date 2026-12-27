@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<script>window.TS_SITEKEY="0x4AAAAAAHEnVy07vyjW-G5K";window._ts={};
+function tsRender(id){var el=document.getElementById(id);if(!window.turnstile||!el||el.dataset.r)return;el.dataset.r="1";try{turnstile.render("#"+id,{sitekey:TS_SITEKEY,callback:function(t){window._ts[id]=t;},"error-callback":function(){window._ts[id]="";},"expired-callback":function(){window._ts[id]="";}});}catch(e){}}
+function tsInit(ids){function go(){ids.forEach(tsRender);}if(window.turnstile&&window.turnstile.render){go();}else{var n=0,i=setInterval(function(){if(window.turnstile&&window.turnstile.render){clearInterval(i);go();}else if(++n>40){clearInterval(i);}},300);}}
+function tsTok(id){try{return window._ts[id]||(window.turnstile&&document.getElementById(id)?turnstile.getResponse("#"+id):"")||"";}catch(e){return "";}}
+document.addEventListener("DOMContentLoaded",function(){tsInit(["cf-ts-login","cf-ts-su","cf-ts-mlogin","cf-ts-mreg","cf-ts-alogin"]);});
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1218,7 +1225,7 @@ body.nl #home-screen{background:linear-gradient(180deg,rgba(99,102,241,.06),tran
         <input id="ai-p" class="ai" type="password" placeholder="Password" autocomplete="current-password">
       </div>
       <div id="ai-err" class="err"></div>
-      <button class="ab" onclick="doLogin()">Sign in</button>
+      <div id="cf-ts-login" style="margin:6px 0"></div><button class="ab" onclick="doLogin()">Sign in</button>
       <p style="text-align:center;margin-top:10px;font-size:12px"><span onclick="custResetPw()" style="color:var(--purple);cursor:pointer;font-weight:600">Forgot password?</span></p>
       <div class="auth-switch">Don't have an account? <span onclick="showSU()">Sign up</span></div>
     </div>
@@ -1241,7 +1248,7 @@ body.nl #home-screen{background:linear-gradient(180deg,rgba(99,102,241,.06),tran
         <input id="su-ph" class="ai" type="tel" placeholder="+44...">
       </div>
       <div id="su-err" class="err"></div>
-      <button class="ab" onclick="doSignup()">Create account</button>
+      <div id="cf-ts-su" style="margin:6px 0"></div><button class="ab" onclick="doSignup()">Create account</button>
       <div style="font-size:11px;color:var(--sub);text-align:center;margin-top:10px;line-height:1.5">By creating an account you agree to our <a href="https://stashlo.com/terms.html" target="_blank" style="color:var(--purple);text-decoration:underline">Terms</a> and <a href="https://stashlo.com/privacy.html" target="_blank" style="color:var(--purple);text-decoration:underline">Privacy Policy</a>.</div>
       <div class="auth-switch">Already have an account? <span onclick="showSI()">Sign in</span></div>
     </div>
@@ -2579,10 +2586,10 @@ function doLogout(){localStorage.removeItem('sl_s');location.reload()}
 function custResetPw(){
   const email=V('ai-e');
   if(!email){sErr('ai-err','Enter your email first, then tap Forgot password');return}
-  fetch(SU+'/auth/v1/recover',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email})})
+  fetch(SU+'/auth/v1/recover',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,gotrue_meta_security:{captcha_token:tsTok("cf-ts-login")}})})
   .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(()=>sErr('ai-err','\u2705 If '+email+' has an account, a reset email is on its way. Check spam too.')).catch(x=>sErr('ai-err',x.message||'Could not send reset email'));
 }
-function showSU(){document.getElementById('auth-login').style.display='none';document.getElementById('auth-su').style.display='block'}
+function showSU(){document.getElementById('auth-login').style.display='none';document.getElementById('auth-su').style.display='block';tsInit(["cf-ts-su"])}
 function showSI(){document.getElementById('auth-login').style.display='block';document.getElementById('auth-su').style.display='none'}
 
 // ===== AUTH =====
@@ -2590,7 +2597,7 @@ function doLogin(){
   const e=V('ai-e'),p=document.getElementById('ai-p').value;
   if(!e||!p){sErr('ai-err','Enter email and password');return}
   const b=document.querySelector('#auth-login .ab');b.textContent='Signing in…';b.disabled=true;
-  fetch(SU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})})
+  fetch(SU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,gotrue_meta_security:{captcha_token:tsTok("cf-ts-login")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent='Sign in';b.disabled=false;
     if(!d.access_token){sErr('ai-err',d.error_code==='invalid_credentials'?'Wrong email or password':d.error_description||'Sign in failed');return}
@@ -2603,7 +2610,7 @@ function doSignup(){
   const name=V('su-n'),email=V('su-e'),pw=document.getElementById('su-p').value,phone=V('su-ph');
   if(!name||!email||pw.length<6){sErr('su-err','All fields required (password 6+ chars)');return}
   const b=document.querySelector('#auth-su .ab');b.textContent='Creating…';b.disabled=true;
-  fetch(SU+'/auth/v1/signup',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,data:{name}})})
+  fetch(SU+'/auth/v1/signup',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,data:{name},gotrue_meta_security:{captcha_token:tsTok("cf-ts-su")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent='Create account';b.disabled=false;
     if(d.access_token&&d.user){

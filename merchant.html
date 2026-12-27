@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<script>window.TS_SITEKEY="0x4AAAAAAHEnVy07vyjW-G5K";window._ts={};
+function tsRender(id){var el=document.getElementById(id);if(!window.turnstile||!el||el.dataset.r)return;el.dataset.r="1";try{turnstile.render("#"+id,{sitekey:TS_SITEKEY,callback:function(t){window._ts[id]=t;},"error-callback":function(){window._ts[id]="";},"expired-callback":function(){window._ts[id]="";}});}catch(e){}}
+function tsInit(ids){function go(){ids.forEach(tsRender);}if(window.turnstile&&window.turnstile.render){go();}else{var n=0,i=setInterval(function(){if(window.turnstile&&window.turnstile.render){clearInterval(i);go();}else if(++n>40){clearInterval(i);}},300);}}
+function tsTok(id){try{return window._ts[id]||(window.turnstile&&document.getElementById(id)?turnstile.getResponse("#"+id):"")||"";}catch(e){return "";}}
+document.addEventListener("DOMContentLoaded",function(){tsInit(["cf-ts-login","cf-ts-su","cf-ts-mlogin","cf-ts-mreg","cf-ts-alogin"]);});
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -749,7 +756,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
     <p class="auth-sub">Manage your loyalty programme</p>
     <input type="email" id="email" class="auth-inp" placeholder="Email address">
     <input type="password" id="password" class="auth-inp" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
-    <button class="auth-btn" onclick="login()">Sign in</button>
+    <div id="cf-ts-mlogin" style="margin:6px 0"></div><button class="auth-btn" onclick="login()">Sign in</button>
     <p style="text-align:center;margin-top:10px;font-size:12px"><span onclick="resetPw()" style="color:var(--purple);cursor:pointer;font-weight:600">Forgot password?</span></p>
     <p style="text-align:center;margin-top:8px;font-size:13px;color:var(--ink3)">New merchant? <span onclick="showReg()" style="color:var(--purple);cursor:pointer;font-weight:600">Register shop</span></p>
     <div class="auth-err" id="auth-err"></div>
@@ -758,7 +765,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
       <input type="text" id="r-name" class="auth-inp" placeholder="Shop name">
       <input type="email" id="r-email" class="auth-inp" placeholder="Email address">
       <input type="password" id="r-pw" class="auth-inp" placeholder="Password (6+ chars)">
-      <button class="auth-btn" onclick="register()">Create account</button>
+      <div id="cf-ts-mreg" style="margin:6px 0"></div><button class="auth-btn" onclick="register()">Create account</button>
       <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:10px;line-height:1.5">By creating an account you agree to our <a href="https://stashlo.com/terms.html" target="_blank" style="color:#818cf8;text-decoration:underline">Terms</a> and <a href="https://stashlo.com/privacy.html" target="_blank" style="color:#818cf8;text-decoration:underline">Privacy Policy</a>.</div>
       <div class="auth-err" id="reg-err"></div>
     </div>
@@ -1569,7 +1576,7 @@ function login(){
   const e=V("email"),p=document.getElementById("password").value;
   if(!e||!p){showAuthErr("Enter email and password");return}
   const b=document.querySelector("#auth .auth-btn");b.textContent="Signing in...";b.disabled=true;
-  fetch(SU+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})})
+  fetch(SU+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mlogin")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent="Sign in";b.disabled=false;
     if(!d.access_token){showAuthErr(d.error_code==="invalid_credentials"?"Wrong email or password":d.error_description||d.msg||"Sign in failed");return}
@@ -1580,13 +1587,13 @@ function login(){
 }
 function resetPw(){
   const email=V("email");if(!email){showAuthErr("Enter your email first");return}
-  fetch(SU+"/auth/v1/recover",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email})})
+  fetch(SU+"/auth/v1/recover",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mlogin")}})})
   .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(()=>showAuthErr("✅ If that email has an account, a reset link is on its way. Check spam too.",true)).catch(x=>showAuthErr(x.message||"Could not send reset email"))
 }
 function register(){
   const name=V("r-name"),email=V("r-email"),pw=document.getElementById("r-pw").value;
   if(!name||!email||pw.length<6){showRegErr("All fields required, password 6+ chars");return}
-  fetch(SU+"/auth/v1/signup",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})})
+  fetch(SU+"/auth/v1/signup",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mreg")}})})
   .then(r=>r.json()).then(d=>{
     if(d.access_token&&d.user){TOK=d.access_token;UID=d.user.id;MID=d.user.id;localStorage.setItem("ms_s",JSON.stringify({tok:TOK,uid:UID,exp:Date.now()+3600000}));const sid="SL-"+Math.random().toString(36).toUpperCase().slice(2,6);post("merchants",{id:d.user.id,email,name,shop_id:sid,loyalty_type:"points",loyalty_value:1,loyalty_threshold:100,logo_emoji:"🏪",created_at:Date.now()},"id").catch(()=>{});showApp();}
     else if(d.user){document.getElementById("email").value=email;document.getElementById("password").value=pw;login();}
@@ -1595,7 +1602,7 @@ function register(){
 }
 function showAuthErr(m){const e=document.getElementById("auth-err");if(e){e.textContent=m;e.style.display="block"}}
 function showRegErr(m){const e=document.getElementById("reg-err");if(e){e.textContent=m;e.style.display="block"}}
-function showReg(){const s=document.getElementById("reg-section");if(s)s.style.display=s.style.display==="none"?"block":"none"}
+function showReg(){const s=document.getElementById("reg-section");if(s)s.style.display=s.style.display==="none"?"block":"none";tsInit(["cf-ts-mreg"])}
 function logout(){localStorage.removeItem("ms_s");location.reload()}
 function showApp(){try{setTimeout(startLiveHeartbeat,3000);}catch(e){}["splash","auth"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"});document.getElementById("app").style.display="flex";loadAll()}
 function loadAll(){loadFeatures();loadTheme3D();loadMerchant();loadProducts();loadOrders();loadCustomers();loadTxns();loadInbox()}
