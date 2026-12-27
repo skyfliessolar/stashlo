@@ -3,6 +3,7 @@ try{loadMerchantReview();}catch(e){}
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -835,6 +836,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
 
   <div class="screen" id="more-screen">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div onclick="openFeatures()" style="background:var(--white);border-radius:var(--r16);padding:18px;text-align:center;cursor:pointer;box-shadow:var(--sh)">
+        <div style="font-size:26px">🎚️</div>
+        <div style="font-size:13px;font-weight:700;margin-top:6px">Features</div>
+        <div style="font-size:11px;color:var(--ink3)">Turn things on / off</div>
+      </div>
       <div onclick="setAIKey()" style="background:var(--white);border-radius:var(--r16);padding:18px;text-align:center;cursor:pointer;box-shadow:var(--sh)">
         <div style="font-size:26px">🤖</div>
         <div style="font-size:13px;font-weight:700;margin-top:6px">AI Key</div>
@@ -4294,6 +4300,31 @@ function commRep(id){spat('people_reports','id=eq.'+id,{handled:true}).then(comm
 function commCz(id,s){if(s==='live'&&!confirm('Have you checked the charity number and that the link is the real donation page?'))return;spat('causes','id=eq.'+id,{status:s}).then(commLoad).catch(function(){T('Could not save','error')})}
 function commDel(id){if(!confirm('Delete this cause?'))return;fetch(SU+'/rest/v1/causes?id=eq.'+id,{method:'DELETE',headers:HS()}).then(commLoad)}
 function commAdd(){var g=function(i){return document.getElementById(i).value.trim()},l=g('cc-link');if(g('cc-title').length<3)return T('Add a name','error');if(!/^https:\/\/\S+\.\S+/.test(l))return T('The link must start with https://','error');spost('causes',{title:g('cc-title'),organiser:g('cc-org')||null,charity_no:g('cc-no')||null,story:g('cc-story')||null,link:l,status:'live'}).then(function(){T('Published','success');['cc-title','cc-org','cc-no','cc-link','cc-story'].forEach(function(i){document.getElementById(i).value=''});commLoad()}).catch(function(){T('Could not publish','error')})}
+</script>
+
+<div class="modal" id="featModal"><div class="modal-box" style="max-height:92vh"><div class="modal-header"><div class="modal-title">Features — on / off</div><button class="modal-close" onclick="closeModal('featModal')">✕</button></div><div class="modal-body">
+<div style="font-size:13px;color:var(--ink3);margin-bottom:12px">Only you control these. Off means hidden from every shop and customer.</div>
+<div id="feat-list"></div>
+<button class="btn btn-purple" style="width:100%;margin-top:8px" onclick="saveFeatures()">Save</button>
+<div id="feat-msg" role="status" style="font-size:13px;font-weight:700;margin-top:10px"></div>
+</div></div></div>
+<script>
+var FEAT_DEFS=[['cctv','📷 Shop cameras (CCTV)','Shops can add and watch their own camera feeds'],['stock','🏷️ Stock sheet','Stock levels, low-stock alerts, import/export'],['new_look','✨ New look','A fresher design across the apps'],['chat','💬 People chat & calls','Customers message, voice and video call'],['causes','❤️ Community causes','Customers see and suggest good causes']];
+var FEATURES={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+function openFeatures(){openModal('featModal');document.getElementById('feat-msg').textContent='';loadFeatureFlags();}
+function loadFeatureFlags(){
+  sget('app_settings','key=eq.features').then(function(d){
+    try{var row=(Array.isArray(d)?d:[]).filter(function(r){return r.key==='features';})[0];var v=row?JSON.parse(row.value||'{}'):{};FEATURES=Object.assign(FEATURES,v);}catch(e){}
+    document.getElementById('feat-list').innerHTML=FEAT_DEFS.map(function(f){var on=!!FEATURES[f[0]];
+      return '<label style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--white);border:1px solid var(--bg2);border-radius:14px;margin-bottom:8px;cursor:pointer"><div style="flex:1"><div style="font-weight:800">'+f[1]+'</div><div style="font-size:12px;color:var(--ink3)">'+f[2]+'</div></div><input type="checkbox" id="ft-'+f[0]+'" '+(on?'checked':'')+' style="width:26px;height:26px"></label>';
+    }).join('');
+  }).catch(function(){document.getElementById('feat-list').innerHTML='<div style="color:#dc2626">Could not load</div>';});
+}
+function saveFeatures(){
+  var out={};FEAT_DEFS.forEach(function(f){out[f[0]]=document.getElementById('ft-'+f[0]).checked;});
+  var m=document.getElementById('feat-msg');m.textContent='Saving…';
+  spost('app_settings',{key:'features',value:JSON.stringify(out),updated_at:Date.now()},'key').then(function(){m.style.color='#065f46';m.textContent='✅ Saved. Shops and customers see it next time they open the app.';FEATURES=out;logAudit&&logAudit('set_features',JSON.stringify(out));}).catch(function(){m.style.color='#dc2626';m.textContent='Could not save';});
+}
 </script>
 </body>
 </html>

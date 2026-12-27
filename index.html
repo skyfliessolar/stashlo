@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1172,6 +1173,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
 [id*=-list]:empty:before{content:'— nothing here yet —';display:block;text-align:center;color:#9d9cc4;font-family:ui-monospace,monospace;font-size:12px;padding:22px;background:var(--f-paper);border-radius:12px;border:1px dashed #ddd6c8}
 /* gold focus ring everywhere = the Figma selection language */
 :focus-visible{outline:3px solid var(--f-gold)!important;outline-offset:2px}
+</style>
+<style id="nl-style">
+body.nl .ic,body.nl .sl-card,body.nl .modal-box,body.nl .mo-box,body.nl .lc{border-radius:20px!important}
+body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5CF6)!important;box-shadow:0 6px 18px -4px rgba(99,102,241,.45)}
+body.nl .nb.on .nb-ico{transform:translateY(-2px) scale(1.12);transition:.2s}
+body.nl #home-screen{background:linear-gradient(180deg,rgba(99,102,241,.06),transparent 260px)}
 </style>
 </head>
 <body>
@@ -3515,11 +3522,24 @@ var O_PTS={have:0,cardId:null};
 var O_PROMO=null;   // {code, off}  applied checkout promo
 var O_WELCOME=0;    // welcome-offer £
 var APP_SET=null;
+/* Features (admin on/off) for the customer app */
+window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+function applyCustFeatures(){
+  try{var v=APP_SET&&APP_SET.features?JSON.parse(APP_SET.features):{};window.FEAT=Object.assign(window.FEAT,v);}catch(e){}
+  try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}
+  [['people',FEAT.chat!==false],['causes',FEAT.causes!==false]].forEach(function(p){
+    document.querySelectorAll('[onclick*="goTab(\''+p[0]+'\')"]').forEach(function(e){
+      var tile=e.closest('.menu-item')||e;if(tile&&tile!==document.body)tile.style.display=p[1]?'':'none';
+    });
+    if(!p[1]){var sc=document.getElementById(p[0]+'-screen');if(sc)sc.classList.remove('on');}
+  });
+}
+
 var _APP_SET_AT=0;
 function _getSettings(){
   if(APP_SET&&Date.now()-_APP_SET_AT<5*60*1000)return Promise.resolve(APP_SET);
   return get('app_settings','select=key,value').then(function(d){
-    APP_SET={};_APP_SET_AT=Date.now();(Array.isArray(d)?d:[]).forEach(function(r){APP_SET[r.key]=r.value});return APP_SET;
+    APP_SET={};_APP_SET_AT=Date.now();(Array.isArray(d)?d:[]).forEach(function(r){APP_SET[r.key]=r.value});try{applyCustFeatures();}catch(e){}return APP_SET;
   }).catch(function(){APP_SET={};return APP_SET;});
 }
 function loadWelcomeOffer(){

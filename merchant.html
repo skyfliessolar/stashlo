@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -895,6 +896,35 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
   </div>
 
   <!-- ORDERS -->
+<style>
+/* ===== NEW LOOK (admin on/off: features.new_look) ===== */
+body.nl{--radius:20px}
+body.nl .ic,body.nl .modal-box,body.nl .card,body.nl .qa{border-radius:18px!important}
+body.nl .sh-t{letter-spacing:-.3px}
+body.nl .nb.on .nb-ico{transform:translateY(-2px) scale(1.12);transition:.2s}
+body.nl #app>.screen{background:linear-gradient(180deg,rgba(99,102,241,.05),transparent 240px)}
+body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5CF6)!important;box-shadow:0 6px 18px -4px rgba(99,102,241,.5)}
+/* ===== STOCK ===== */
+.stk-row{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--white);border:1px solid var(--bg2);border-radius:14px;margin-bottom:8px}
+.stk-row.low{border-color:#f59e0b;background:#fffbeb}
+.stk-row.out{border-color:#ef4444;background:#fef2f2}
+.stk-n{width:66px;padding:9px;border:1.5px solid var(--bg2);border-radius:10px;font-size:16px;text-align:center}
+.cam-tile{background:#0b1020;border-radius:16px;overflow:hidden;margin-bottom:12px;color:#fff}
+.cam-tile video,.cam-tile img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;display:block}
+</style>
+<div class="screen" id="stock-screen">
+  <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">Stock</span></span>
+    <span style="display:flex;gap:6px"><button class="sh-btn" onclick="stockCSV()">⬇ CSV</button><button class="sh-btn" onclick="document.getElementById('stk-file').click()">⬆ Import</button></span></div>
+  <input type="file" id="stk-file" accept=".csv,text/csv" style="display:none" onchange="stockImport(this)">
+  <div style="margin:0 16px 10px"><input id="stk-search" placeholder="🔍 Find a product" oninput="renderStock()" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--bg2);border-radius:12px;font-size:15px"></div>
+  <div id="stk-summary" style="margin:0 16px 10px;font-size:13px;color:var(--ink3);font-weight:700"></div>
+  <div id="stk-list" style="padding:0 16px 20px"></div>
+</div>
+<div class="screen" id="cctv-screen">
+  <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">Cameras</span></span><button class="sh-btn" onclick="camAddForm()">+ Add</button></div>
+  <div style="margin:0 16px 12px;font-size:12px;color:var(--ink3);line-height:1.5">Watch your shop cameras here. Paste the camera's secure link (must start with <b>https://</b>). Works with links ending in <b>.m3u8</b> (live stream) or <b>.mjpg</b>. Many older CCTV boxes need their app or a cloud link that gives one of these.</div>
+  <div id="cam-list" style="padding:0 16px 24px"></div>
+</div>
   <div class="screen" id="claims-screen">
     <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">🧾 Receipt Claims</span></span></div>
     <div style="font-size:13px;color:var(--ink3);margin-bottom:12px">Customers who bought using your other till can send their receipt here. Review the photo and add their loyalty points.</div>
@@ -1297,6 +1327,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
         <div onclick="switchTab('claims');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;position:relative"><div style="font-size:24px;margin-bottom:4px">🧾</div><div style="font-size:11px;font-weight:700">Receipt Claims</div><span id="claims-badge" style="display:none;position:absolute;top:6px;right:14px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 6px"></span></div>
         <div onclick="switchTab('website');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🌐</div><div style="font-size:11px;font-weight:700">Create Website</div></div>
         <div onclick="switchTab('wholesale');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🏬</div><div style="font-size:11px;font-weight:700">Wholesale</div></div>
+        <div onclick="switchTab('stock');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🏷️</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Stock</div></div>
+        <div onclick="switchTab('cctv');closeMoreDrawer()" id="more-cctv" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📷</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Cameras</div></div>
         <div onclick="merchantEmailSupport();closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">✉️</div><div style="font-size:11px;font-weight:700">Support</div></div>
         <div onclick="window.open('https://stashlo.com/privacy.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🔒</div><div style="font-size:11px;font-weight:700">Privacy</div></div>
         <div onclick="window.open('https://stashlo.com/terms.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📄</div><div style="font-size:11px;font-weight:700">Terms</div></div>
@@ -1515,7 +1547,7 @@ function showRegErr(m){const e=document.getElementById("reg-err");if(e){e.textCo
 function showReg(){const s=document.getElementById("reg-section");if(s)s.style.display=s.style.display==="none"?"block":"none"}
 function logout(){localStorage.removeItem("ms_s");location.reload()}
 function showApp(){try{setTimeout(startLiveHeartbeat,3000);}catch(e){}["splash","auth"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"});document.getElementById("app").style.display="flex";loadAll()}
-function loadAll(){loadTheme3D();loadMerchant();loadProducts();loadOrders();loadCustomers();loadTxns();loadInbox()}
+function loadAll(){loadFeatures();loadTheme3D();loadMerchant();loadProducts();loadOrders();loadCustomers();loadTxns();loadInbox()}
 
 function countUp(id,target,prefix){
   var el=document.getElementById(id);if(!el)return;
@@ -2724,7 +2756,9 @@ function switchTab(name){
   if(name==="pos")posGuard();
   if(name==="jobs")loadJobs();
   if(name==="claims")loadClaims();
-  if(["till","products","customers","settings","ai","inbox","jobs","claims"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
+  if(name==="stock")loadStock();
+  if(name==="cctv")loadCameras();
+  if(["till","products","customers","settings","ai","inbox","jobs","claims","stock","cctv"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
 }
 
 let scanActive=false;
@@ -6472,5 +6506,112 @@ return{menu:menu,help:function(){slClose();gmmOpenSupport()},printer:printer,sav
 </script>
 <!-- ═══ END STASHLO POS PRO ═══ -->
 
+<script>
+/* ================= FEATURES (admin on/off) ================= */
+window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+function loadFeatures(){
+  return get('app_settings','key=eq.features').then(function(d){
+    try{var row=(Array.isArray(d)?d:[]).filter(function(r){return r.key==='features';})[0];var v=row?JSON.parse(row.value||'{}'):{};window.FEAT=Object.assign(window.FEAT,v);}catch(e){}
+    applyFeatures();return window.FEAT;
+  }).catch(function(){applyFeatures();});
+}
+function applyFeatures(){
+  try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}
+  var cam=document.getElementById('more-cctv');if(cam)cam.style.display=FEAT.cctv?'block':'none';
+}
+/* ================= STOCK ================= */
+function loadStock(){ if(!PRODUCTS||!PRODUCTS.length){ (typeof loadProducts==='function')&&loadProducts(); } setTimeout(renderStock,250); renderStock(); }
+function renderStock(){
+  var el=document.getElementById('stk-list');if(!el)return;
+  var q=((document.getElementById('stk-search')||{}).value||'').toLowerCase();
+  var list=(PRODUCTS||[]).filter(function(p){return p.active!==false && (!q||(String(p.name||'')+String(p.barcode||'')).toLowerCase().indexOf(q)>=0);});
+  var low=0,out=0;
+  (PRODUCTS||[]).forEach(function(p){var s=p.stock==null?null:parseInt(p.stock);if(s===0)out++;else if(s!=null&&s<=5)low++;});
+  var sum=document.getElementById('stk-summary');if(sum)sum.innerHTML=(PRODUCTS||[]).length+' products · '+(out?('<span style="color:#dc2626">'+out+' out of stock</span> · '):'')+(low?('<span style="color:#b45309">'+low+' low</span>'):'all good');
+  el.innerHTML=list.length?list.map(function(p){
+    var s=p.stock==null?'':parseInt(p.stock);var cls=p.stock===0?'out':(p.stock!=null&&p.stock<=5?'low':'');
+    return '<div class="stk-row '+cls+'"><div style="flex:1;min-width:0"><div style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p.emoji||'📦')+' '+slEsc(p.name||'Item')+'</div><div style="font-size:12px;color:var(--ink3)">£'+parseFloat(p.price||0).toFixed(2)+(p.barcode?' · '+slEsc(p.barcode):'')+'</div></div>'
+      +'<button onclick="stockBump(\''+p.id+'\',-1)" style="width:38px;height:38px;border:none;border-radius:10px;background:var(--bg2);font-size:20px;font-weight:800;cursor:pointer">−</button>'
+      +'<input class="stk-n" type="number" inputmode="numeric" value="'+s+'" aria-label="Stock for '+slEsc(p.name||'')+'" onchange="stockSet(\''+p.id+'\',this.value)">'
+      +'<button onclick="stockBump(\''+p.id+'\',1)" style="width:38px;height:38px;border:none;border-radius:10px;background:var(--bg2);font-size:20px;font-weight:800;cursor:pointer">+</button></div>';
+  }).join(''):'<div class="empty"><div class="empty-txt">No products yet — add them in Products</div></div>';
+}
+function slEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function _prod(id){return (PRODUCTS||[]).filter(function(p){return p.id===id})[0];}
+function stockSet(id,v){var p=_prod(id);if(!p)return;var n=Math.max(0,Math.round(parseFloat(v)||0));p.stock=n;
+  pat('products','id=eq.'+id+'&merchant_id=eq.'+MID,{stock:n}).then(function(r){if(r&&r.ok){T('Stock saved','success');}else{T('Could not save stock','error');}renderStock();}).catch(function(){T('Could not save stock','error');});}
+function stockBump(id,d){var p=_prod(id);if(!p)return;stockSet(id,(p.stock==null?0:parseInt(p.stock))+d);}
+function stockCSV(){
+  var rows=[['name','barcode','price','stock','cost_price']].concat((PRODUCTS||[]).map(function(p){return [p.name||'',p.barcode||'',p.price||0,(p.stock==null?'':p.stock),(p.cost_price==null?'':p.cost_price)];}));
+  var csv=rows.map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=((MDATA&&MDATA.name)||'stock')+'-stock.csv';document.body.appendChild(a);a.click();a.remove();T('Stock sheet downloaded','success');
+}
+function stockImport(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{
+    var lines=String(rd.result).split(/\r?\n/).filter(function(x){return x.trim();});if(lines.length<2){T('That file looks empty','error');return;}
+    var head=lines[0].split(',').map(function(h){return h.replace(/(^"|"$)/g,'').trim().toLowerCase();});
+    var bi=head.indexOf('barcode'),ni=head.indexOf('name'),si=head.indexOf('stock');
+    if(si<0||(bi<0&&ni<0)){T('Need columns: stock, and barcode or name','error');return;}
+    var ups=0,miss=0;var ops=[];
+    lines.slice(1).forEach(function(ln){
+      var c=ln.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(function(x){return x.replace(/,$/,'').replace(/(^"|"$)/g,'').replace(/""/g,'"').trim();});
+      var bc=bi>=0?c[bi]:'',nm=ni>=0?c[ni]:'',st=parseInt(c[si]);if(isNaN(st))return;
+      var p=(PRODUCTS||[]).filter(function(x){return (bc&&x.barcode===bc)||(!bc&&nm&&String(x.name||'').toLowerCase()===nm.toLowerCase());})[0];
+      if(!p){miss++;return;}p.stock=Math.max(0,st);ups++;
+      ops.push(pat('products','id=eq.'+p.id+'&merchant_id=eq.'+MID,{stock:p.stock}).catch(function(){}));
+    });
+    Promise.all(ops).then(function(){T('✅ Updated '+ups+' products'+(miss?', '+miss+' not matched':''),'success');renderStock();});
+  }catch(e){T('Could not read that file','error');}};
+  rd.readAsText(f);inp.value='';
+}
+/* ================= CAMERAS (CCTV) ================= */
+var CAMS=[];
+function loadCameras(){
+  if(!FEAT.cctv){T('Cameras are switched off by Stashlo admin','error');switchTab('overview');return;}
+  get('shop_cameras','merchant_id=eq.'+MID+'&order=sort.asc,created_at.asc').then(function(d){CAMS=Array.isArray(d)?d:[];renderCameras();}).catch(function(){var el=document.getElementById('cam-list');if(el)el.innerHTML='<div class="empty"><div class="empty-txt">Could not load cameras</div></div>';});
+}
+function renderCameras(){
+  var el=document.getElementById('cam-list');if(!el)return;
+  el.innerHTML=CAMS.length?CAMS.map(function(c){
+    return '<div class="cam-tile"><div id="cam-view-'+c.id+'"><div style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:14px">📷 '+slEsc(c.name)+'</div></div>'
+      +'<div style="display:flex;align-items:center;gap:8px;padding:10px 12px"><div style="flex:1;font-weight:800">'+slEsc(c.name)+'</div>'
+      +'<button onclick="camPlay(\''+c.id+'\')" style="background:#10b981;color:#fff;border:none;border-radius:10px;min-height:40px;padding:0 14px;font-weight:800;cursor:pointer">▶ View</button>'
+      +'<button onclick="camDelete(\''+c.id+'\')" aria-label="Delete camera" style="background:#1e293b;color:#fff;border:none;border-radius:10px;width:40px;height:40px;cursor:pointer">🗑</button></div></div>';
+  }).join(''):'<div class="empty"><div class="empty-ico">📷</div><div class="empty-txt">No cameras yet — tap + Add</div></div>';
+}
+function camAddForm(){
+  var box=slOverlay('<div style="font-weight:900;font-size:18px;margin-bottom:12px">Add a camera</div>'
+    +'<label style="font-size:13px;font-weight:700">Name</label><input id="cam-nm" maxlength="60" placeholder="Front door" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:16px;margin:4px 0 12px">'
+    +'<label style="font-size:13px;font-weight:700">Secure camera link (https://…)</label><input id="cam-url" inputmode="url" placeholder="https://…/stream.m3u8" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:16px;margin:4px 0 4px">'
+    +'<div id="cam-err" style="color:#dc2626;font-size:13px;font-weight:700;min-height:18px"></div>'
+    +'<button onclick="camSave()" style="width:100%;min-height:48px;border:none;border-radius:12px;background:var(--purple);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px">Add camera</button>',420);
+}
+function camSave(){
+  var nm=(document.getElementById('cam-nm').value||'').trim(),url=(document.getElementById('cam-url').value||'').trim(),e=document.getElementById('cam-err');
+  if(!nm){e.textContent='Give it a name';return;}
+  if(!/^https:\/\/\S+$/i.test(url)){e.textContent='The link must start with https://';return;}
+  e.textContent='Saving…';
+  post('shop_cameras',{merchant_id:MID,name:nm,stream_url:url}).then(function(r){
+    if(!Array.isArray(r)){e.textContent=(r&&r.message)||'Could not save';return;}
+    slClose();T('📷 Camera added','success');loadCameras();
+  }).catch(function(x){e.textContent=(x&&x.message)||'Could not save';});
+}
+function camDelete(id){ if(!confirm('Remove this camera?'))return; del('shop_cameras','id=eq.'+id+'&merchant_id=eq.'+MID).then(function(){T('Camera removed','success');loadCameras();}); }
+function camPlay(id){
+  var c=(CAMS||[]).filter(function(x){return x.id===id})[0];if(!c)return;
+  var host=document.getElementById('cam-view-'+id);if(!host)return;
+  var url=c.stream_url,isM=/\.(mjpe?g)(\?|$)/i.test(url)||/mjpg/i.test(url),isHls=/\.m3u8(\?|$)/i.test(url);
+  if(isM){host.innerHTML='<img alt="'+slEsc(c.name)+'" src="'+slEsc(url)+'" onerror="this.parentNode.innerHTML=\'&lt;div style=&quot;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#f87171;font-size:13px;padding:10px;text-align:center&quot;>Could not load this camera. Check the link works in a browser.&lt;/div>\'">';return;}
+  var v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('controls','');v.setAttribute('autoplay','');v.muted=true;v.style.cssText='width:100%;aspect-ratio:16/9;background:#000';
+  host.innerHTML='';host.appendChild(v);
+  function fail(){host.innerHTML='<div style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#f87171;font-size:13px;padding:10px;text-align:center">Could not play this camera. On Android an .m3u8 link may need the camera maker\'s own app.</div>';}
+  if(isHls && !v.canPlayType('application/vnd.apple.mpegurl')){
+    if(window.Hls&&window.Hls.isSupported()){var h=new Hls();h.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)fail();});h.loadSource(url);h.attachMedia(v);}
+    else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';s.onload=function(){if(window.Hls&&Hls.isSupported()){var h=new Hls();h.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)fail();});h.loadSource(url);h.attachMedia(v);}else{v.src=url;}};s.onerror=fail;document.head.appendChild(s);}
+  } else { v.src=url; v.onerror=fail; v.play&&v.play().catch(function(){}); }
+}
+
+</script>
 </body>
 </html>
