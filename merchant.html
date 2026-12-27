@@ -2117,7 +2117,7 @@ function loadChatMsgs(orderId,silent){
     const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<60;
     const hasNew=msgs.length>CHAT_LAST;CHAT_LAST=msgs.length;
     msgs.filter(m=>m.sender_role==="customer"&&!m.read_by_other).forEach(m=>pat("chats","id=eq."+m.id,{read_by_other:true}).catch(()=>{}));
-    el.innerHTML=msgs.length?msgs.map(m=>`<div style="display:flex;flex-direction:${m.sender_role==="merchant"?"row-reverse":"row"};gap:8px;margin-bottom:6px"><div style="max-width:76%;background:${m.sender_role==="merchant"?"var(--purple)":m.sender_role==="admin"?"#065f46":"var(--white)"};color:${m.sender_role==="merchant"||m.sender_role==="admin"?"#fff":"var(--ink)"};border-radius:16px;padding:10px 14px;box-shadow:var(--sh)"><div style="font-size:13px;line-height:1.5">${(m.message||"").replace(/</g,"\u003c")}</div><div style="font-size:10px;opacity:.6;margin-top:3px;text-align:right">${m.sender_name||m.sender_role} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):""}</div></div></div>`).join("")
+    el.innerHTML=msgs.length?msgs.map(m=>`<div style="display:flex;flex-direction:${m.sender_role==="merchant"?"row-reverse":"row"};gap:8px;margin-bottom:6px"><div style="max-width:76%;background:${m.sender_role==="merchant"?"var(--purple)":m.sender_role==="admin"?"#065f46":"var(--white)"};color:${m.sender_role==="merchant"||m.sender_role==="admin"?"#fff":"var(--ink)"};border-radius:16px;padding:10px 14px;box-shadow:var(--sh)"><div style="font-size:13px;line-height:1.5">${(m.message||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><div style="font-size:10px;opacity:.6;margin-top:3px;text-align:right">${(m.sender_name||m.sender_role||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):""}</div></div></div>`).join("")
       :"<div style='text-align:center;padding:30px;font-size:13px;color:var(--ink3)'>No messages yet</div>";
     if(atBottom||hasNew)el.scrollTop=el.scrollHeight;
   }).catch(()=>{if(!silent)el.innerHTML="<div style='color:var(--red);text-align:center;font-size:13px;padding:20px'>Could not load</div>";})
@@ -2696,7 +2696,7 @@ async function sendAIMsg(preset){
 }
 function renderAI(){
   const el=document.getElementById("ai-msgs");if(!el)return;
-  el.innerHTML=AI_MSGS.map(m=>`<div class="ai-msg ${m.role==="user"?"user":"bot"}">${(m.content||"").replace(/</g,"\u003c").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div>`).join("");
+  el.innerHTML=AI_MSGS.map(m=>`<div class="ai-msg ${m.role==="user"?"user":"bot"}">${(m.content||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div>`).join("");
   el.scrollTop=el.scrollHeight;
 }
 
