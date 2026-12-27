@@ -1,8 +1,9 @@
-try{loadMerchantReview();}catch(e){}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <script>window.TS_SITEKEY="0x4AAAAAAHEnVy07vyjW-G5K";window._ts={};
 function tsRender(id){var el=document.getElementById(id);if(!window.turnstile||!el||el.dataset.r)return;el.dataset.r="1";try{turnstile.render("#"+id,{sitekey:TS_SITEKEY,callback:function(t){window._ts[id]=t;},"error-callback":function(){window._ts[id]="";},"expired-callback":function(){window._ts[id]="";}});}catch(e){}}
@@ -48,7 +49,7 @@ document.addEventListener("DOMContentLoaded",function(){
   --sh:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.05);
   --sh2:0 4px 20px rgba(0,0,0,.12);
 }
-body{font-family:-apple-system,BlinkMacSystemFont,'Inter','SF Pro',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro',sans-serif;letter-spacing:-0.01em;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
 button{cursor:pointer;border:none;font-family:inherit}
 input,select,textarea{font-family:inherit;border:none;outline:none}
 
@@ -390,6 +391,20 @@ body{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scro
   padding-bottom:calc(72px + env(safe-area-inset-bottom,0px) + 12px)!important;
 }
 
+/* ── Admin header polish ── */
+#app .topbar{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%)!important;color:#fff!important;box-shadow:0 2px 24px rgba(15,23,42,.18)!important}
+#app .topbar .tb-brand{color:#fff!important}
+#app .topbar .tb-btn{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;font-weight:600}
+#app .topbar .tb-btn:hover{background:rgba(255,255,255,.2)!important}
+/* ── Softer, premium cards ── */
+.stat-card,.ic{box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 16px rgba(15,23,42,.06)!important}
+.stat-card.purple{background:linear-gradient(135deg,#6366F1,#4f46e5)!important}
+.stat-card.green{background:linear-gradient(135deg,#059669,#047857)!important}
+.stat-card.amber{background:linear-gradient(135deg,#ea8a0a,#c2710a)!important}
+.stat-card.blue{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important}
+.stat-lab{letter-spacing:.4px!important;opacity:.78!important}
+.sh-t,h1,h2,h3{letter-spacing:-0.02em}
+
 /* ── Geo popup ── */
 #geo-popup{
   animation:geoSlide .38s var(--spring);
@@ -514,7 +529,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
   <!-- TOPBAR -->
   <div class="topbar">
     <div>
-      <div class="tb-brand">Stash<b>lo</b> <span style="font-size:11px;color:rgba(255,255,255,.4);font-weight:400">Admin</span></div>
+      <div class="tb-brand">Stash<b>lo</b> <span style="font-size:11px;color:rgba(255,255,255,.65);font-weight:500;letter-spacing:.3px">Admin</span></div>
     </div>
     <div class="tb-right">
       <div class="tb-pill">🔐 Admin</div>
@@ -1229,7 +1244,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
   <div class="modal-box" style="max-height:85vh;display:flex;flex-direction:column">
     <div class="modal-header">
       <div class="modal-title" id="support-modal-title">💬 Chat</div>
-      <button class="modal-close" onclick="closeModal('supportModal');stopSupportPoll()">✕</button>
+      <div style="display:flex;gap:6px;align-items:center"><button onclick="clearSupportChat()" title="Clear this conversation" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer">🗑 Clear</button><button class="modal-close" onclick="closeModal('supportModal');stopSupportPoll()">✕</button></div>
     </div>
     <div id="support-msgs" style="flex:1;overflow-y:auto;padding:16px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;min-height:250px"></div>
     <div style="padding:12px;border-top:1px solid var(--bg2);display:flex;gap:8px;background:var(--white)">
@@ -2019,6 +2034,16 @@ function openSupportChat(custId,custEmail){
   SUPPORT_POLL=setInterval(()=>loadSupportMsgs(custId,true),4000);
 }
 
+function clearSupportChat(){
+  if(!CUR_SUPPORT_ID){return;}
+  if(!confirm('Delete all messages in this conversation? This cannot be undone.'))return;
+  sdel('support_chats','customer_id=eq.'+encodeURIComponent(CUR_SUPPORT_ID)).then(function(){
+    var el=document.getElementById('support-msgs');if(el)el.innerHTML='<div style="text-align:center;padding:30px;font-size:13px;color:var(--ink3)">Conversation cleared</div>';
+    stopSupportPoll();
+    try{if(typeof loadSupport==='function')loadSupport();}catch(e){}
+    try{if(typeof T==='function')T('Conversation cleared','success');}catch(e){}
+  }).catch(function(){try{if(typeof T==='function')T('Could not clear','error');}catch(e){}});
+}
 function markSupportRead(custId){
   spat('support_chats','customer_id=eq.'+custId+'&read_by_admin=eq.false',{read_by_admin:true}).then(function(){stopAlarm();}).catch(function(){});
 }
