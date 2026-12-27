@@ -1,5 +1,5 @@
 // Stashlo Service Worker v24 - stashlo.com
-const CACHE = 'stashlo-v169';
+const CACHE = 'stashlo-v170';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
   '/',
