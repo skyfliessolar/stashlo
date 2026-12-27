@@ -2197,6 +2197,7 @@ function post(t,d,c){return fetch(SU+'/rest/v1/'+t+(c?'?on_conflict='+c:''),{met
 function pat(t,q,d){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(d)}).then(function(r){return r.ok?r.json().then(function(rows){return {ok:true,rows:Array.isArray(rows)?rows:[]};}):r.json().then(function(e){return Promise.reject(e);});});}
 function del(t,q){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'DELETE',headers:H()})}
 function T(m,type){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
+function pcheck(code){return fetch(SU+'/rest/v1/rpc/check_promo',{method:'POST',headers:H(),body:JSON.stringify({p_code:code})}).then(function(r){return r.json();}).catch(function(){return null;});}
 
 /* ===== QR TABLE ORDERING (customer) ===== */
 try{var _m=(location.hash||'').match(/order=([^~&]+)~([^&]+)/);if(_m){window._QRREQ={mid:decodeURIComponent(_m[1]),table:decodeURIComponent(_m[2])};}}catch(e){}
@@ -3637,8 +3638,8 @@ function applyOrderPromo(){
   O_PROMO=null;
   if(!code){if(msg)msg.textContent='';recalcOrderTotal();return;}
   if(msg)msg.textContent='Checking…';
-  get('promo_codes','code=eq.'+encodeURIComponent(code)+'&active=eq.true').then(function(d){
-    var pc=Array.isArray(d)&&d[0];
+  pcheck(code).then(function(d){
+    var pc=(d&&d.code)?d:null; if(pc&&pc.active===false)pc=null;
     function bad(t){if(msg)msg.innerHTML='<span style="color:var(--red)">'+t+'</span>';recalcOrderTotal();}
     if(!pc)return bad('Invalid or inactive code');
     if(pc.expires_at&&Date.now()>pc.expires_at)return bad('Code expired');
@@ -5491,8 +5492,8 @@ function _promoCore(code, statusEl, inputEl){
   if(!code){ say('Enter a promo code'); return; }
   if(!UID){ say('Sign in first'); return; }
   if(statusEl) statusEl.textContent='⏳ Checking…';
-  get('promo_codes','code=eq.'+encodeURIComponent(code)+'&limit=1').then(function(d){
-    var pc=Array.isArray(d)&&d[0];
+  pcheck(code).then(function(d){
+    var pc=(d&&d.code)?d:null;
     if(!pc) return say('❌ Code not recognised');
     if(pc.active===false) return say('❌ This code is switched off');
     if(pc.expires_at && Date.now()>Number(pc.expires_at)) return say('⌛ This code has expired');

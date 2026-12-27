@@ -2003,8 +2003,8 @@ function lookupCustomer(){
   el.innerHTML="<div style='text-align:center;padding:14px;color:var(--ink3);font-size:13px'>Searching...</div>";
   if(/^SL-/i.test(ph)){
     // Stashlo loyalty ID lookup -> users table -> their card for this shop
-    get("users","loyalty_id=eq."+ph.toUpperCase()).then(us=>{
-      const u=Array.isArray(us)&&us[0]?us[0]:null;
+    rpcMe("merchant_find_member",{p_lid:ph.toUpperCase()}).then(us=>{
+      const u=(us&&us.id)?us:null;
       if(!u){el.innerHTML="<div class='ic'><div style='color:var(--ink3);font-size:13px'>No Stashlo member with ID <strong>"+ph.toUpperCase()+"</strong></div></div>";return}
       get("cards","user_id=eq."+u.id+"&merchant_id=eq."+MID).then(cs=>{
         const card=Array.isArray(cs)&&cs[0]?cs[0]:null;
