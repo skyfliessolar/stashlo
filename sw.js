@@ -1,11 +1,12 @@
 // Stashlo Service Worker v24 - stashlo.com
-const CACHE = 'stashlo-v170';
+const CACHE = 'stashlo-v172';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
   '/',
   '/index.html',
   '/merchant.html', 
   '/manifest.json',
+  '/pos.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
   '/offline.html',

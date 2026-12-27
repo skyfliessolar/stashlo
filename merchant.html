@@ -654,7 +654,7 @@ button:active{transform:scale(.96)}
 html,body{height:100%;margin:0;padding:0;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none}
 #app{position:relative;display:flex!important;flex-direction:column!important;height:100vh;height:100dvh;height:var(--real-vh,100dvh);max-width:480px;margin:0 auto;overflow:hidden!important}
 #app .topbar{position:static!important;flex:0 0 auto!important;padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;z-index:5}
-#app .screen{position:relative!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;padding:12px 0 16px 0!important;inset:auto!important}
+#app .screen{position:relative!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;padding:12px 14px 16px 14px!important;inset:auto!important}
 #app .screen:not(.on){display:none!important}
 #app .screen.on{display:block!important;position:relative!important;min-height:0!important;height:auto!important}
 #app .bottomnav{position:static!important;flex:0 0 auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;z-index:5!important;min-height:56px!important;height:auto!important;padding-top:6px!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important;box-sizing:border-box!important;background:#fff!important;border-top:1px solid var(--bg2,#e2e8f0)!important;box-shadow:0 -2px 16px rgba(15,23,42,.08)!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
@@ -728,7 +728,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
 /* gold focus ring everywhere = the Figma selection language */
 :focus-visible{outline:3px solid var(--f-gold)!important;outline-offset:2px}
 </style>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="pos.webmanifest">
 <meta name="theme-color" content="#6366F1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1379,6 +1379,7 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
         <div onclick="switchTab('tables');closeMoreDrawer()" id="more-tables" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍽️</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Tables</div></div>
         <div onclick="switchTab('kitchen');closeMoreDrawer()" id="more-kitchen" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍳</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Kitchen</div></div>
         <div onclick="switchTab('backoffice');closeMoreDrawer()" id="more-backoffice" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📦</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Back office</div></div>
+        <div id="more-install" onclick="posInstall();closeMoreDrawer()" style="display:none;background:var(--purple3);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">⬇️</div><div style="font-size:11px;font-weight:800;color:var(--purple)">Install on PC</div></div>
         <div onclick="merchantEmailSupport();closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">✉️</div><div style="font-size:11px;font-weight:700">Support</div></div>
         <div onclick="window.open('https://stashlo.com/privacy.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🔒</div><div style="font-size:11px;font-weight:700">Privacy</div></div>
         <div onclick="window.open('https://stashlo.com/terms.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📄</div><div style="font-size:11px;font-weight:700">Terms</div></div>
@@ -6575,6 +6576,20 @@ function applyFeatures(){
   var bo=document.getElementById('more-backoffice');if(bo)bo.style.display=FEAT.back_office?'block':'none';
 }
 
+
+/* ===== Install as PC/desktop app ===== */
+var _pwaPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_pwaPrompt=e;var t=document.getElementById('more-install');if(t)t.style.display='block';});
+window.addEventListener('appinstalled',function(){_pwaPrompt=null;var t=document.getElementById('more-install');if(t)t.style.display='none';try{T('Stashlo POS installed','success');}catch(e){}});
+function posInstall(){
+  if(_pwaPrompt){ _pwaPrompt.prompt(); _pwaPrompt.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){try{T('Installing Stashlo POS\u2026','success');}catch(e){}} _pwaPrompt=null; }); return; }
+  // already installed, or browser gives no prompt (iOS/Safari) \u2014 show guidance
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100075;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;max-width:420px;width:100%;border-radius:18px;padding:20px;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:10px">\u2b07\ufe0f Install Stashlo POS</div><div style="font-size:14px;color:#475569;line-height:1.6">To put the till on this computer as an app:<br><br><b>On a PC (Chrome or Edge):</b> click the install icon \u229e in the address bar, or the \u22ee menu \u2192 \u201cInstall Stashlo POS\u201d. It opens in its own window and works offline.<br><br><b>On iPad/iPhone (Safari):</b> Share \u2192 \u201cAdd to Home Screen\u201d.</div><button onclick="this.closest(\'div\').parentNode.remove()" style="margin-top:16px;width:100%;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Got it</button>';
+  ov.appendChild(box);document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+}
+
 /* ================= BACK OFFICE ================= */
 var BO_TAB='po', SUPPLIERS=[], POS_LIST=[], STAFF=[], BO_DRAFT=null;
 function boTab(t){BO_TAB=t;['po','sup','staff'].forEach(function(x){var b=document.getElementById('bo-tab-'+x);if(b)b.classList.toggle('on',x===t);});boRender();}
@@ -6632,7 +6647,7 @@ function boRenderPO(el){
   el.innerHTML='<button class="sh-btn" style="margin-bottom:12px" onclick="boPONew()">+ New order</button>'+
    (POS_LIST.length?POS_LIST.map(function(o){
       var items=Array.isArray(o.lines)?o.lines:[];var badge=o.status==='received'?'#059669':o.status==='ordered'?'#d97706':'#64748b';
-      return '<div style="background:var(--white);border:1px solid var(--bg2);border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:800">'+rtEsc(o.supplier_name||'Order')+'</div><span style="font-size:11px;font-weight:800;color:#fff;background:'+badge+';border-radius:10px;padding:2px 8px">'+rtEsc(o.status||'draft')+'</span></div><div style="font-size:12px;color:var(--ink3);margin-top:4px">'+items.length+' items \u00b7 '+money(o.total)+'</div>'+(o.status!=='received'?'<div style="display:flex;gap:6px;margin-top:8px"><button class="sh-btn" onclick="boPOReceive(\''+o.id+'\')">\u2713 Mark received (add to stock)</button><button class="rt-ib" style="width:34px;height:34px" onclick="boDelete(\'purchase_orders\',\''+o.id+'\')">\U0001f5d1</button></div>':'<div style="font-size:11px;color:var(--ink4);margin-top:6px">Stock updated \u2713</div>')+'</div>';
+      return '<div style="background:var(--white);border:1px solid var(--bg2);border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:800">'+rtEsc(o.supplier_name||'Order')+'</div><span style="font-size:11px;font-weight:800;color:#fff;background:'+badge+';border-radius:10px;padding:2px 8px">'+rtEsc(o.status||'draft')+'</span></div><div style="font-size:12px;color:var(--ink3);margin-top:4px">'+items.length+' items \u00b7 '+money(o.total)+'</div>'+(o.status!=='received'?'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="sh-btn" style="flex:1 1 auto;min-width:0" onclick="boPOReceive(\''+o.id+'\')">\u2713 Mark received (add to stock)</button><button class="rt-ib" style="width:34px;height:34px;flex:0 0 auto" onclick="boDelete(\'purchase_orders\',\''+o.id+'\')">\U0001f5d1</button></div>':'<div style="font-size:11px;color:var(--ink4);margin-top:6px">Stock updated \u2713</div>')+'</div>';
    }).join(''):'<div style="color:var(--ink3);padding:14px 0">No purchase orders yet.</div>');
 }
 function boPONew(){
