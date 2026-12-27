@@ -925,6 +925,44 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
   <div style="margin:0 16px 12px;font-size:12px;color:var(--ink3);line-height:1.5">Watch your shop cameras here. Paste the camera's secure link (must start with <b>https://</b>). Works with links ending in <b>.m3u8</b> (live stream) or <b>.mjpg</b>. Many older CCTV boxes need their app or a cloud link that gives one of these.</div>
   <div id="cam-list" style="padding:0 16px 24px"></div>
 </div>
+<style>
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:0 16px 20px}
+.rt-table{border:2px solid var(--bg2);border-radius:16px;padding:16px 10px;text-align:center;cursor:pointer;background:var(--white);min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.rt-table.open{border-color:#10b981;background:#ecfdf5}.rt-table.bill{border-color:#f59e0b;background:#fffbeb}
+.rt-table .nm{font-weight:900;font-size:17px}.rt-table .mt{font-size:12px;color:var(--ink3);margin-top:2px}.rt-table .tot{font-weight:800;color:#059669;margin-top:4px}
+.rt-sheet{position:fixed;inset:0;z-index:100050;background:var(--bg);display:none;flex-direction:column}.rt-sheet.on{display:flex}
+.rt-top{display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--white);border-bottom:1px solid var(--bg2)}
+.rt-ib{width:42px;height:42px;border:none;border-radius:12px;background:var(--bg);font-size:19px;cursor:pointer;flex-shrink:0}
+.rt-body{flex:1;overflow-y:auto;padding:12px 14px}
+.rt-line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bg2)}
+.rt-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.rt-pbtn{border:1px solid var(--bg2);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;background:var(--white);font-size:13px;font-weight:700}
+.rt-foot{display:flex;gap:8px;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--white);border-top:1px solid var(--bg2);flex-wrap:wrap}
+.rt-b{flex:1;min-width:90px;border:none;border-radius:12px;min-height:48px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:var(--purple)}
+.rt-b.g{background:var(--bg);color:var(--ink)}.rt-b.k{background:#ea580c}.rt-b.pay{background:#059669}
+.kt-card{background:var(--white);border:1px solid var(--bg2);border-left:5px solid #64748b;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.kt-card.new{border-left-color:#dc2626}.kt-card.cooking{border-left-color:#f59e0b}.kt-card.ready{border-left-color:#10b981}
+.kt-b{border:none;border-radius:10px;min-height:40px;padding:0 14px;font-weight:800;font-size:13px;cursor:pointer;color:#fff}
+</style>
+<div class="screen" id="tables-screen">
+  <div class="sh"><span class="sh-t">Tables</span><span style="display:flex;gap:6px"><button class="sh-btn" onclick="tblAddTable()">+ Table</button></span></div>
+  <div id="rt-tables" class="rt-grid"></div>
+</div>
+<div class="screen" id="kitchen-screen">
+  <div class="sh"><span class="sh-t">Kitchen</span><button class="sh-btn" onclick="loadKitchen()">↻ Refresh</button></div>
+  <div id="kt-list" style="padding:0 16px 24px"></div>
+</div>
+<div class="rt-sheet" id="rt-sheet" role="dialog" aria-label="Table order">
+  <div class="rt-top"><button class="rt-ib" onclick="tblClose()" aria-label="Back">←</button><div style="flex:1"><div id="rt-name" style="font-weight:900;font-size:17px"></div><div id="rt-sub" style="font-size:12px;color:var(--ink3)"></div></div><button class="rt-ib" onclick="tblDeleteTable()" aria-label="Delete table">🗑</button></div>
+  <div class="rt-body"><div id="rt-items"></div>
+    <div style="font-weight:800;margin:14px 0 6px;font-size:14px">Add items</div>
+    <div id="rt-pg" class="rt-pg"></div>
+  </div>
+  <div class="rt-foot">
+    <button class="rt-b k" onclick="tblSendKitchen()">🍳 Send to kitchen</button>
+    <button class="rt-b pay" onclick="tblSettle()">💷 Settle bill</button>
+  </div>
+</div>
   <div class="screen" id="claims-screen">
     <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">🧾 Receipt Claims</span></span></div>
     <div style="font-size:13px;color:var(--ink3);margin-bottom:12px">Customers who bought using your other till can send their receipt here. Review the photo and add their loyalty points.</div>
@@ -1329,6 +1367,8 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
         <div onclick="switchTab('wholesale');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🏬</div><div style="font-size:11px;font-weight:700">Wholesale</div></div>
         <div onclick="switchTab('stock');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🏷️</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Stock</div></div>
         <div onclick="switchTab('cctv');closeMoreDrawer()" id="more-cctv" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📷</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Cameras</div></div>
+        <div onclick="switchTab('tables');closeMoreDrawer()" id="more-tables" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍽️</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Tables</div></div>
+        <div onclick="switchTab('kitchen');closeMoreDrawer()" id="more-kitchen" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍳</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Kitchen</div></div>
         <div onclick="merchantEmailSupport();closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">✉️</div><div style="font-size:11px;font-weight:700">Support</div></div>
         <div onclick="window.open('https://stashlo.com/privacy.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🔒</div><div style="font-size:11px;font-weight:700">Privacy</div></div>
         <div onclick="window.open('https://stashlo.com/terms.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📄</div><div style="font-size:11px;font-weight:700">Terms</div></div>
@@ -2758,7 +2798,9 @@ function switchTab(name){
   if(name==="claims")loadClaims();
   if(name==="stock")loadStock();
   if(name==="cctv")loadCameras();
-  if(["till","products","customers","settings","ai","inbox","jobs","claims","stock","cctv"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
+  if(name==="tables")loadTables();
+  if(name==="kitchen")loadKitchen();
+  if(["till","products","customers","settings","ai","inbox","jobs","claims","stock","cctv","tables","kitchen"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
 }
 
 let scanActive=false;
@@ -6518,6 +6560,7 @@ function loadFeatures(){
 function applyFeatures(){
   try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}
   var cam=document.getElementById('more-cctv');if(cam)cam.style.display=FEAT.cctv?'block':'none';
+  ['tables','kitchen'].forEach(function(x){var e=document.getElementById('more-'+x);if(e)e.style.display=FEAT.restaurant?'block':'none';});
 }
 /* ================= STOCK ================= */
 function loadStock(){ if(!PRODUCTS||!PRODUCTS.length){ (typeof loadProducts==='function')&&loadProducts(); } setTimeout(renderStock,250); renderStock(); }
@@ -6611,6 +6654,128 @@ function camPlay(id){
     else{var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';s.onload=function(){if(window.Hls&&Hls.isSupported()){var h=new Hls();h.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)fail();});h.loadSource(url);h.attachMedia(v);}else{v.src=url;}};s.onerror=fail;document.head.appendChild(s);}
   } else { v.src=url; v.onerror=fail; v.play&&v.play().catch(function(){}); }
 }
+
+</script>
+<script>
+/* ================= RESTAURANT PACK: tables + kitchen ================= */
+var TABLES=[],CUR_TABLE=null,TBL_BASKET=[],KT=[],_KT_TIMER=null;
+function rtEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function money(n){return '£'+(parseFloat(n)||0).toFixed(2)}
+function vatFrac(p){var r=parseFloat((p&&p.vat_rate)||'0')||0;return r/100;}
+
+function loadTables(){
+  if(!FEAT.restaurant){T('Tables are switched off by Stashlo admin','error');switchTab('overview');return;}
+  if(!PRODUCTS||!PRODUCTS.length)(typeof loadProducts==='function')&&loadProducts();
+  get('shop_tables','merchant_id=eq.'+MID+'&order=sort.asc,created_at.asc').then(function(d){TABLES=Array.isArray(d)?d:[];renderTables();}).catch(function(){var e=document.getElementById('rt-tables');if(e)e.innerHTML='<div class="empty"><div class="empty-txt">Could not load tables</div></div>';});
+}
+function renderTables(){
+  var el=document.getElementById('rt-tables');if(!el)return;
+  el.innerHTML=TABLES.length?TABLES.map(function(t){
+    var items=Array.isArray(t.open_basket)?t.open_basket:[];var cls=t.status==='bill'?'bill':(items.length?'open':'');
+    return '<div class="rt-table '+cls+'" onclick="tblOpen(\''+t.id+'\')"><div class="nm">'+rtEsc(t.name)+'</div><div class="mt">'+(t.seats||2)+' seats</div>'+(items.length?'<div class="tot">'+money(t.open_total)+'</div><div class="mt">'+items.length+' items</div>':'<div class="mt">Free</div>')+'</div>';
+  }).join(''):'<div class="empty" style="grid-column:1/-1"><div class="empty-ico">🍽️</div><div class="empty-txt">No tables yet — tap + Table</div></div>';
+}
+function tblAddTable(){
+  var nm=prompt('Table name or number (e.g. "Table 5" or "Bar 2")');if(!nm||!nm.trim())return;
+  var seats=parseInt(prompt('How many seats?','2'))||2;
+  post('shop_tables',{merchant_id:MID,name:nm.trim().slice(0,40),seats:seats,status:'free',sort:TABLES.length}).then(function(r){if(!Array.isArray(r)){T((r&&r.message)||'Could not add','error');return;}T('Table added','success');loadTables();}).catch(function(){T('Could not add table','error');});
+}
+function tblOpen(id){
+  var t=TABLES.filter(function(x){return x.id===id})[0];if(!t)return;
+  CUR_TABLE=t;TBL_BASKET=Array.isArray(t.open_basket)?JSON.parse(JSON.stringify(t.open_basket)):[];
+  document.getElementById('rt-name').textContent=t.name;
+  document.getElementById('rt-sheet').classList.add('on');renderTableSheet();
+}
+function tblClose(){tblSave(true);CUR_TABLE=null;document.getElementById('rt-sheet').classList.remove('on');loadTables();}
+function renderTableSheet(){
+  var il=document.getElementById('rt-items');if(!il)return;
+  var tot=TBL_BASKET.reduce(function(s,b){return s+b.price*b.qty;},0);
+  document.getElementById('rt-sub').textContent=TBL_BASKET.length?(TBL_BASKET.length+' items · '+money(tot)):'No items yet';
+  il.innerHTML=TBL_BASKET.length?TBL_BASKET.map(function(b,i){
+    return '<div class="rt-line"><div style="flex:1"><div style="font-weight:700">'+rtEsc(b.name)+(b.mods?' <span style="font-size:12px;color:var(--ink3)">'+rtEsc(b.mods)+'</span>':'')+'</div><div style="font-size:12px;color:var(--ink3)">'+money(b.price)+(b.sent?' · 🍳 sent':'')+'</div></div><button class="rt-ib" style="width:34px;height:34px;font-size:18px" onclick="tblQty('+i+',-1)">−</button><span style="min-width:22px;text-align:center;font-weight:800">'+b.qty+'</span><button class="rt-ib" style="width:34px;height:34px;font-size:18px" onclick="tblQty('+i+',1)">+</button></div>';
+  }).join(''):'<div style="color:var(--ink3);font-size:14px;padding:10px 0">Tap a product below to start the order.</div>';
+  var pg=document.getElementById('rt-pg');
+  pg.innerHTML=(PRODUCTS||[]).filter(function(p){return p.active!==false;}).slice(0,60).map(function(p){
+    return '<div class="rt-pbtn" onclick="tblAdd(\''+p.id+'\')">'+(p.emoji||'🍽️')+' '+rtEsc(p.name)+'<div style="font-size:11px;color:var(--ink3)">'+money(p.price)+'</div></div>';
+  }).join('')||'<div style="color:var(--ink3);font-size:13px">Add products first in the Products tab.</div>';
+}
+function tblAdd(pid){
+  var p=(PRODUCTS||[]).filter(function(x){return x.id===pid;})[0];if(!p)return;
+  function push(mods,extra){
+    var key=pid+'|'+(mods||'');
+    var line=TBL_BASKET.filter(function(b){return b._k===key&&!b.sent;})[0];
+    if(line)line.qty++;else TBL_BASKET.push({_k:key,id:pid,name:p.name,price:(+p.price||0)+(extra||0),vat:vatFrac(p),qty:1,mods:mods||'',emoji:p.emoji||''});
+    tblSave();renderTableSheet();
+  }
+  if(Array.isArray(p.modifiers)&&p.modifiers.length){ tblPickMods(p,push); } else push('',0);
+}
+function tblPickMods(p,cb){
+  var chosen=[],extra=0;
+  var ov=document.createElement('div');ov.className='rt-modov';
+  ov.style.cssText='position:fixed;inset:0;z-index:100061;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:var(--ink,#1e1b4b);width:100%;max-width:420px;border-radius:18px;padding:18px;max-height:84vh;overflow-y:auto;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:10px">'+rtEsc(p.name)+' — options</div>'+p.modifiers.map(function(m,i){return '<label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px"><input type="checkbox" data-i="'+i+'" style="width:22px;height:22px"><span style="flex:1">'+rtEsc(m.name)+'</span>'+(m.price?'<b>+'+money(m.price)+'</b>':'')+'</label>';}).join('')+'<div style="display:flex;gap:8px;margin-top:4px"><button class="rt-b g" onclick="this.closest(\'.rt-modov\').remove()">Cancel</button><button class="rt-b" id="rt-mods-add">Add</button></div>';
+  ov.appendChild(box);document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  box.querySelector('#rt-mods-add').onclick=function(){
+    box.querySelectorAll('input[type=checkbox]:checked').forEach(function(c){var m=p.modifiers[+c.getAttribute('data-i')];chosen.push(m.name);extra+=(+m.price||0);});
+    ov.remove();cb(chosen.join(', '),extra);
+  };
+}
+function tblQty(i,d){var b=TBL_BASKET[i];if(!b)return;b.qty+=d;if(b.qty<=0)TBL_BASKET.splice(i,1);tblSave();renderTableSheet();}
+function tblSave(silent){
+  if(!CUR_TABLE)return Promise.resolve();
+  var tot=TBL_BASKET.reduce(function(s,b){return s+b.price*b.qty;},0);
+  CUR_TABLE.open_basket=TBL_BASKET;CUR_TABLE.open_total=tot;
+  return pat('shop_tables','id=eq.'+CUR_TABLE.id+'&merchant_id=eq.'+MID,{open_basket:TBL_BASKET,open_total:+tot.toFixed(2),status:TBL_BASKET.length?'open':'free',updated_at:Date.now()}).catch(function(){if(!silent)T('Could not save table','error');});
+}
+function tblSendKitchen(){
+  if(!CUR_TABLE)return;
+  var fresh=TBL_BASKET.filter(function(b){return !b.sent;});
+  if(!fresh.length){T('Nothing new to send','error');return;}
+  var items=fresh.map(function(b){return {n:b.name,q:b.qty,mods:b.mods||''};});
+  post('kitchen_tickets',{merchant_id:MID,table_name:CUR_TABLE.name,items:items,status:'new',created_at:Date.now()}).then(function(r){
+    if(!Array.isArray(r)){T('Could not send','error');return;}
+    TBL_BASKET.forEach(function(b){b.sent=true;});tblSave();renderTableSheet();T('🍳 Sent to kitchen','success');
+  }).catch(function(){T('Could not send to kitchen','error');});
+}
+function tblSettle(){
+  if(!CUR_TABLE||!TBL_BASKET.length){T('Nothing to settle','error');return;}
+  if(!MID){T('Not signed in','error');return;}
+  var method=confirm('Paid by CARD?\n\nOK = Card, Cancel = Cash')?'card':'cash';
+  var net=0,vat=0;TBL_BASKET.forEach(function(b){var g=b.price*b.qty;var n=g/(1+(b.vat||0));net+=n;vat+=g-n;});
+  var total=net+vat;
+  post('pos_sales',{merchant_id:MID,items:JSON.stringify(TBL_BASKET.map(function(b){return{name:b.name,qty:b.qty,price:b.price,mods:b.mods};})),net:+net.toFixed(2),vat_total:+vat.toFixed(2),total:+total.toFixed(2),method:method,created_at:Date.now()}).then(function(){
+    // clear table + close its kitchen tickets
+    var tn=CUR_TABLE.name;
+    pat('shop_tables','id=eq.'+CUR_TABLE.id+'&merchant_id=eq.'+MID,{open_basket:null,open_total:0,status:'free',updated_at:Date.now()}).catch(function(){});
+    get('kitchen_tickets','merchant_id=eq.'+MID+'&table_name=eq.'+encodeURIComponent(tn)+'&status=neq.done&select=id').then(function(ts){(Array.isArray(ts)?ts:[]).forEach(function(k){pat('kitchen_tickets','id=eq.'+k.id,{status:'done',updated_at:Date.now()}).catch(function(){});});}).catch(function(){});
+    T('💷 '+money(total)+' settled ('+method+')','success');TBL_BASKET=[];CUR_TABLE=null;document.getElementById('rt-sheet').classList.remove('on');loadTables();
+    try{if(typeof loadPOSSales==='function')loadPOSSales();}catch(e){}
+  }).catch(function(){T('Could not record the sale','error');});
+}
+function tblDeleteTable(){
+  if(!CUR_TABLE)return;
+  if(TBL_BASKET.length&&!confirm('This table has an open order. Delete anyway?'))return;
+  if(!confirm('Delete '+CUR_TABLE.name+'?'))return;
+  del('shop_tables','id=eq.'+CUR_TABLE.id+'&merchant_id=eq.'+MID).then(function(){T('Table deleted','success');CUR_TABLE=null;document.getElementById('rt-sheet').classList.remove('on');loadTables();});
+}
+/* ---- Kitchen ---- */
+function loadKitchen(){
+  if(!FEAT.restaurant){T('Kitchen is switched off by Stashlo admin','error');switchTab('overview');return;}
+  get('kitchen_tickets','merchant_id=eq.'+MID+'&status=neq.done&order=created_at.asc').then(function(d){KT=Array.isArray(d)?d:[];renderKitchen();}).catch(function(){var e=document.getElementById('kt-list');if(e)e.innerHTML='<div class="empty"><div class="empty-txt">Could not load kitchen</div></div>';});
+  if(_KT_TIMER)clearInterval(_KT_TIMER);_KT_TIMER=setInterval(function(){var s=document.getElementById('kitchen-screen');if(s&&s.classList.contains('on')&&!document.hidden)loadKitchen();else{clearInterval(_KT_TIMER);_KT_TIMER=null;}},6000);
+}
+function renderKitchen(){
+  var el=document.getElementById('kt-list');if(!el)return;
+  el.innerHTML=KT.length?KT.map(function(k){
+    var items=Array.isArray(k.items)?k.items:[];var mins=Math.round((Date.now()-(k.created_at||Date.now()))/60000);
+    var next={new:['cooking','Start cooking','#f59e0b'],cooking:['ready','Mark ready','#10b981'],ready:['done','Clear','#64748b']}[k.status]||['done','Clear','#64748b'];
+    return '<div class="kt-card '+k.status+'"><div style="display:flex;justify-content:space-between"><b>'+rtEsc(k.table_name||'Order')+'</b><span style="font-size:12px;color:var(--ink3)">'+(mins<=0?'just now':mins+'m ago')+' · '+k.status+'</span></div>'
+      +'<div style="margin:8px 0">'+items.map(function(it){return '<div style="font-size:15px">'+(it.q||1)+'× '+rtEsc(it.n||it.name||'item')+(it.mods?' <span style="color:var(--ink3);font-size:13px">('+rtEsc(it.mods)+')</span>':'')+'</div>';}).join('')+'</div>'
+      +'<button class="kt-b" style="background:'+next[2]+'" onclick="kitchenSet(\''+k.id+'\',\''+next[0]+'\')">'+next[1]+'</button></div>';
+  }).join(''):'<div class="empty"><div class="empty-ico">🍳</div><div class="empty-txt">No orders in the kitchen</div></div>';
+}
+function kitchenSet(id,status){pat('kitchen_tickets','id=eq.'+id+'&merchant_id=eq.'+MID,{status:status,updated_at:Date.now()}).then(function(){loadKitchen();}).catch(function(){T('Could not update','error');});}
 
 </script>
 </body>
