@@ -10,6 +10,20 @@ function tsTok(id){try{return window._ts[id]||(window.turnstile&&document.getEle
 document.addEventListener("DOMContentLoaded",function(){tsInit(["cf-ts-login","cf-ts-su","cf-ts-mlogin","cf-ts-mreg","cf-ts-alogin"]);});
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  try{document.querySelectorAll("input[type=password]").forEach(function(inp){
+    if(inp.dataset.eye)return; inp.dataset.eye="1";
+    var h=document.createElement("span"); h.style.cssText="position:relative;display:block";
+    inp.parentNode.insertBefore(h,inp); h.appendChild(inp);
+    try{inp.style.paddingRight="42px";}catch(e){}
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Show password"); b.textContent="\uD83D\uDC41";
+    b.style.cssText="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;padding:2px;line-height:1;opacity:.55;z-index:5;color:inherit";
+    h.appendChild(b);
+    b.onclick=function(){var s=inp.type==="password";inp.type=s?"text":"password";b.style.opacity=s?"1":"0.55";b.setAttribute("aria-label",s?"Hide password":"Show password");};
+  });}catch(e){}
+});
+</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
