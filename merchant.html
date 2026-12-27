@@ -2,7 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<script>window.TS_SITEKEY="0x4AAAAAAHEnVy07vyjW-G5K";window._ts={};
+function tsRender(id){var el=document.getElementById(id);if(!window.turnstile||!el||el.dataset.r)return;el.dataset.r="1";try{turnstile.render("#"+id,{sitekey:TS_SITEKEY,callback:function(t){window._ts[id]=t;},"error-callback":function(){window._ts[id]="";},"expired-callback":function(){window._ts[id]="";}});}catch(e){}}
+function tsInit(ids){function go(){ids.forEach(tsRender);}if(window.turnstile&&window.turnstile.render){go();}else{var n=0,i=setInterval(function(){if(window.turnstile&&window.turnstile.render){clearInterval(i);go();}else if(++n>40){clearInterval(i);}},300);}}
+function tsTok(id){try{return window._ts[id]||(window.turnstile&&document.getElementById(id)?turnstile.getResponse("#"+id):"")||"";}catch(e){return "";}}
+document.addEventListener("DOMContentLoaded",function(){tsInit(["cf-ts-login","cf-ts-su","cf-ts-mlogin","cf-ts-mreg","cf-ts-alogin"]);});
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  try{document.querySelectorAll("input[type=password]").forEach(function(inp){
+    if(inp.dataset.eye)return; inp.dataset.eye="1";
+    var h=document.createElement("span"); h.style.cssText="position:relative;display:block";
+    inp.parentNode.insertBefore(h,inp); h.appendChild(inp);
+    try{inp.style.paddingRight="42px";}catch(e){}
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Show password"); b.textContent="\uD83D\uDC41";
+    b.style.cssText="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;padding:2px;line-height:1;opacity:.55;z-index:5;color:inherit";
+    h.appendChild(b);
+    b.onclick=function(){var s=inp.type==="password";inp.type=s?"text":"password";b.style.opacity=s?"1":"0.55";b.setAttribute("aria-label",s?"Hide password":"Show password");};
+  });}catch(e){}
+});
+</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -654,7 +675,7 @@ button:active{transform:scale(.96)}
 html,body{height:100%;margin:0;padding:0;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none}
 #app{position:relative;display:flex!important;flex-direction:column!important;height:100vh;height:100dvh;height:var(--real-vh,100dvh);max-width:480px;margin:0 auto;overflow:hidden!important}
 #app .topbar{position:static!important;flex:0 0 auto!important;padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;z-index:5}
-#app .screen{position:relative!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;padding:12px 0 16px 0!important;inset:auto!important}
+#app .screen{position:relative!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;padding:12px 14px 16px 14px!important;inset:auto!important}
 #app .screen:not(.on){display:none!important}
 #app .screen.on{display:block!important;position:relative!important;min-height:0!important;height:auto!important}
 #app .bottomnav{position:static!important;flex:0 0 auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;z-index:5!important;min-height:56px!important;height:auto!important;padding-top:6px!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important;box-sizing:border-box!important;background:#fff!important;border-top:1px solid var(--bg2,#e2e8f0)!important;box-shadow:0 -2px 16px rgba(15,23,42,.08)!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
@@ -728,7 +749,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
 /* gold focus ring everywhere = the Figma selection language */
 :focus-visible{outline:3px solid var(--f-gold)!important;outline-offset:2px}
 </style>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="pos.webmanifest">
 <meta name="theme-color" content="#6366F1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -749,7 +770,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
     <p class="auth-sub">Manage your loyalty programme</p>
     <input type="email" id="email" class="auth-inp" placeholder="Email address">
     <input type="password" id="password" class="auth-inp" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
-    <button class="auth-btn" onclick="login()">Sign in</button>
+    <div id="cf-ts-mlogin" style="margin:6px 0"></div><button class="auth-btn" onclick="login()">Sign in</button>
     <p style="text-align:center;margin-top:10px;font-size:12px"><span onclick="resetPw()" style="color:var(--purple);cursor:pointer;font-weight:600">Forgot password?</span></p>
     <p style="text-align:center;margin-top:8px;font-size:13px;color:var(--ink3)">New merchant? <span onclick="showReg()" style="color:var(--purple);cursor:pointer;font-weight:600">Register shop</span></p>
     <div class="auth-err" id="auth-err"></div>
@@ -758,7 +779,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6366F1!import
       <input type="text" id="r-name" class="auth-inp" placeholder="Shop name">
       <input type="email" id="r-email" class="auth-inp" placeholder="Email address">
       <input type="password" id="r-pw" class="auth-inp" placeholder="Password (6+ chars)">
-      <button class="auth-btn" onclick="register()">Create account</button>
+      <div id="cf-ts-mreg" style="margin:6px 0"></div><button class="auth-btn" onclick="register()">Create account</button>
       <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:10px;line-height:1.5">By creating an account you agree to our <a href="https://stashlo.com/terms.html" target="_blank" style="color:#818cf8;text-decoration:underline">Terms</a> and <a href="https://stashlo.com/privacy.html" target="_blank" style="color:#818cf8;text-decoration:underline">Privacy Policy</a>.</div>
       <div class="auth-err" id="reg-err"></div>
     </div>
@@ -953,7 +974,7 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
   <div id="kt-list" style="padding:0 16px 24px"></div>
 </div>
 <div class="rt-sheet" id="rt-sheet" role="dialog" aria-label="Table order">
-  <div class="rt-top"><button class="rt-ib" onclick="tblClose()" aria-label="Back">←</button><div style="flex:1"><div id="rt-name" style="font-weight:900;font-size:17px"></div><div id="rt-sub" style="font-size:12px;color:var(--ink3)"></div></div><button class="rt-ib" onclick="tblDeleteTable()" aria-label="Delete table">🗑</button></div>
+  <div class="rt-top"><button class="rt-ib" onclick="tblClose()" aria-label="Back">←</button><div style="flex:1"><div id="rt-name" style="font-weight:900;font-size:17px"></div><div id="rt-sub" style="font-size:12px;color:var(--ink3)"></div></div><button class="rt-ib" onclick="tblShowQR()" aria-label="Show table QR" title="Show table QR">📱</button><button class="rt-ib" onclick="tblDeleteTable()" aria-label="Delete table">🗑</button></div>
   <div class="rt-body"><div id="rt-items"></div>
     <div style="font-weight:800;margin:14px 0 6px;font-size:14px">Add items</div>
     <div id="rt-pg" class="rt-pg"></div>
@@ -963,6 +984,15 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
     <button class="rt-b pay" onclick="tblSettle()">💷 Settle bill</button>
   </div>
 </div>
+  <div class="screen" id="backoffice-screen">
+    <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">📦 Back office</span></span></div>
+    <div style="display:flex;gap:6px;padding:0 16px 10px">
+      <button class="sh-btn bo-tab on" id="bo-tab-po" onclick="boTab('po')">Orders</button>
+      <button class="sh-btn bo-tab" id="bo-tab-sup" onclick="boTab('sup')">Suppliers</button>
+      <button class="sh-btn bo-tab" id="bo-tab-staff" onclick="boTab('staff')">Staff PINs</button>
+    </div>
+    <div id="bo-body" style="padding:0 16px 28px"></div>
+  </div>
   <div class="screen" id="claims-screen">
     <div class="sh"><span style="display:flex;align-items:center"><button onclick="switchTab('overview')" style="background:var(--purple3);color:var(--purple);border:none;border-radius:8px;width:36px;height:36px;font-size:18px;font-weight:800;cursor:pointer;margin-right:8px;flex-shrink:0">‹</button><span class="sh-t">🧾 Receipt Claims</span></span></div>
     <div style="font-size:13px;color:var(--ink3);margin-bottom:12px">Customers who bought using your other till can send their receipt here. Review the photo and add their loyalty points.</div>
@@ -1369,6 +1399,8 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
         <div onclick="switchTab('cctv');closeMoreDrawer()" id="more-cctv" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📷</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Cameras</div></div>
         <div onclick="switchTab('tables');closeMoreDrawer()" id="more-tables" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍽️</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Tables</div></div>
         <div onclick="switchTab('kitchen');closeMoreDrawer()" id="more-kitchen" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🍳</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Kitchen</div></div>
+        <div onclick="switchTab('backoffice');closeMoreDrawer()" id="more-backoffice" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📦</div><div style="font-size:12px;font-weight:700;color:var(--ink2)">Back office</div></div>
+        <div id="more-install" onclick="posInstall();closeMoreDrawer()" style="display:none;background:var(--purple3);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">⬇️</div><div style="font-size:11px;font-weight:800;color:var(--purple)">Install on PC</div></div>
         <div onclick="merchantEmailSupport();closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">✉️</div><div style="font-size:11px;font-weight:700">Support</div></div>
         <div onclick="window.open('https://stashlo.com/privacy.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">🔒</div><div style="font-size:11px;font-weight:700">Privacy</div></div>
         <div onclick="window.open('https://stashlo.com/terms.html','_blank');closeMoreDrawer()" style="background:var(--bg);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px;margin-bottom:4px">📄</div><div style="font-size:11px;font-weight:700">Terms</div></div>
@@ -1558,7 +1590,7 @@ function login(){
   const e=V("email"),p=document.getElementById("password").value;
   if(!e||!p){showAuthErr("Enter email and password");return}
   const b=document.querySelector("#auth .auth-btn");b.textContent="Signing in...";b.disabled=true;
-  fetch(SU+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})})
+  fetch(SU+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mlogin")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent="Sign in";b.disabled=false;
     if(!d.access_token){showAuthErr(d.error_code==="invalid_credentials"?"Wrong email or password":d.error_description||d.msg||"Sign in failed");return}
@@ -1569,13 +1601,13 @@ function login(){
 }
 function resetPw(){
   const email=V("email");if(!email){showAuthErr("Enter your email first");return}
-  fetch(SU+"/auth/v1/recover",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email})})
+  fetch(SU+"/auth/v1/recover",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mlogin")}})})
   .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(()=>showAuthErr("✅ If that email has an account, a reset link is on its way. Check spam too.",true)).catch(x=>showAuthErr(x.message||"Could not send reset email"))
 }
 function register(){
   const name=V("r-name"),email=V("r-email"),pw=document.getElementById("r-pw").value;
   if(!name||!email||pw.length<6){showRegErr("All fields required, password 6+ chars");return}
-  fetch(SU+"/auth/v1/signup",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})})
+  fetch(SU+"/auth/v1/signup",{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw,gotrue_meta_security:{captcha_token:tsTok("cf-ts-mreg")}})})
   .then(r=>r.json()).then(d=>{
     if(d.access_token&&d.user){TOK=d.access_token;UID=d.user.id;MID=d.user.id;localStorage.setItem("ms_s",JSON.stringify({tok:TOK,uid:UID,exp:Date.now()+3600000}));const sid="SL-"+Math.random().toString(36).toUpperCase().slice(2,6);post("merchants",{id:d.user.id,email,name,shop_id:sid,loyalty_type:"points",loyalty_value:1,loyalty_threshold:100,logo_emoji:"🏪",created_at:Date.now()},"id").catch(()=>{});showApp();}
     else if(d.user){document.getElementById("email").value=email;document.getElementById("password").value=pw;login();}
@@ -1584,7 +1616,7 @@ function register(){
 }
 function showAuthErr(m){const e=document.getElementById("auth-err");if(e){e.textContent=m;e.style.display="block"}}
 function showRegErr(m){const e=document.getElementById("reg-err");if(e){e.textContent=m;e.style.display="block"}}
-function showReg(){const s=document.getElementById("reg-section");if(s)s.style.display=s.style.display==="none"?"block":"none"}
+function showReg(){const s=document.getElementById("reg-section");if(s)s.style.display=s.style.display==="none"?"block":"none";tsInit(["cf-ts-mreg"])}
 function logout(){localStorage.removeItem("ms_s");location.reload()}
 function showApp(){try{setTimeout(startLiveHeartbeat,3000);}catch(e){}["splash","auth"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display="none"});document.getElementById("app").style.display="flex";loadAll()}
 function loadAll(){loadFeatures();loadTheme3D();loadMerchant();loadProducts();loadOrders();loadCustomers();loadTxns();loadInbox()}
@@ -1992,8 +2024,8 @@ function lookupCustomer(){
   el.innerHTML="<div style='text-align:center;padding:14px;color:var(--ink3);font-size:13px'>Searching...</div>";
   if(/^SL-/i.test(ph)){
     // Stashlo loyalty ID lookup -> users table -> their card for this shop
-    get("users","loyalty_id=eq."+ph.toUpperCase()).then(us=>{
-      const u=Array.isArray(us)&&us[0]?us[0]:null;
+    rpcMe("merchant_find_member",{p_lid:ph.toUpperCase()}).then(us=>{
+      const u=(us&&us.id)?us:null;
       if(!u){el.innerHTML="<div class='ic'><div style='color:var(--ink3);font-size:13px'>No Stashlo member with ID <strong>"+ph.toUpperCase()+"</strong></div></div>";return}
       get("cards","user_id=eq."+u.id+"&merchant_id=eq."+MID).then(cs=>{
         const card=Array.isArray(cs)&&cs[0]?cs[0]:null;
@@ -2106,7 +2138,7 @@ function loadChatMsgs(orderId,silent){
     const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<60;
     const hasNew=msgs.length>CHAT_LAST;CHAT_LAST=msgs.length;
     msgs.filter(m=>m.sender_role==="customer"&&!m.read_by_other).forEach(m=>pat("chats","id=eq."+m.id,{read_by_other:true}).catch(()=>{}));
-    el.innerHTML=msgs.length?msgs.map(m=>`<div style="display:flex;flex-direction:${m.sender_role==="merchant"?"row-reverse":"row"};gap:8px;margin-bottom:6px"><div style="max-width:76%;background:${m.sender_role==="merchant"?"var(--purple)":m.sender_role==="admin"?"#065f46":"var(--white)"};color:${m.sender_role==="merchant"||m.sender_role==="admin"?"#fff":"var(--ink)"};border-radius:16px;padding:10px 14px;box-shadow:var(--sh)"><div style="font-size:13px;line-height:1.5">${(m.message||"").replace(/</g,"\u003c")}</div><div style="font-size:10px;opacity:.6;margin-top:3px;text-align:right">${m.sender_name||m.sender_role} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):""}</div></div></div>`).join("")
+    el.innerHTML=msgs.length?msgs.map(m=>`<div style="display:flex;flex-direction:${m.sender_role==="merchant"?"row-reverse":"row"};gap:8px;margin-bottom:6px"><div style="max-width:76%;background:${m.sender_role==="merchant"?"var(--purple)":m.sender_role==="admin"?"#065f46":"var(--white)"};color:${m.sender_role==="merchant"||m.sender_role==="admin"?"#fff":"var(--ink)"};border-radius:16px;padding:10px 14px;box-shadow:var(--sh)"><div style="font-size:13px;line-height:1.5">${(m.message||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><div style="font-size:10px;opacity:.6;margin-top:3px;text-align:right">${(m.sender_name||m.sender_role||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):""}</div></div></div>`).join("")
       :"<div style='text-align:center;padding:30px;font-size:13px;color:var(--ink3)'>No messages yet</div>";
     if(atBottom||hasNew)el.scrollTop=el.scrollHeight;
   }).catch(()=>{if(!silent)el.innerHTML="<div style='color:var(--red);text-align:center;font-size:13px;padding:20px'>Could not load</div>";})
@@ -2685,7 +2717,7 @@ async function sendAIMsg(preset){
 }
 function renderAI(){
   const el=document.getElementById("ai-msgs");if(!el)return;
-  el.innerHTML=AI_MSGS.map(m=>`<div class="ai-msg ${m.role==="user"?"user":"bot"}">${(m.content||"").replace(/</g,"\u003c").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div>`).join("");
+  el.innerHTML=AI_MSGS.map(m=>`<div class="ai-msg ${m.role==="user"?"user":"bot"}">${(m.content||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div>`).join("");
   el.scrollTop=el.scrollHeight;
 }
 
@@ -2800,7 +2832,8 @@ function switchTab(name){
   if(name==="cctv")loadCameras();
   if(name==="tables")loadTables();
   if(name==="kitchen")loadKitchen();
-  if(["till","products","customers","settings","ai","inbox","jobs","claims","stock","cctv","tables","kitchen"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
+  if(name==="backoffice")loadBackOffice();
+  if(["till","products","customers","settings","ai","inbox","jobs","claims","stock","cctv","tables","kitchen","backoffice"].includes(name)){const mb=document.getElementById("nb-more-btn");if(mb)mb.classList.add("on");}
 }
 
 let scanActive=false;
@@ -6550,7 +6583,7 @@ return{menu:menu,help:function(){slClose();gmmOpenSupport()},printer:printer,sav
 
 <script>
 /* ================= FEATURES (admin on/off) ================= */
-window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true,back_office:false};
 function loadFeatures(){
   return get('app_settings','key=eq.features').then(function(d){
     try{var row=(Array.isArray(d)?d:[]).filter(function(r){return r.key==='features';})[0];var v=row?JSON.parse(row.value||'{}'):{};window.FEAT=Object.assign(window.FEAT,v);}catch(e){}
@@ -6561,7 +6594,128 @@ function applyFeatures(){
   try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}
   var cam=document.getElementById('more-cctv');if(cam)cam.style.display=FEAT.cctv?'block':'none';
   ['tables','kitchen'].forEach(function(x){var e=document.getElementById('more-'+x);if(e)e.style.display=FEAT.restaurant?'block':'none';});
+  var bo=document.getElementById('more-backoffice');if(bo)bo.style.display=FEAT.back_office?'block':'none';
 }
+
+
+/* ===== Install as PC/desktop app ===== */
+var _pwaPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_pwaPrompt=e;var t=document.getElementById('more-install');if(t)t.style.display='block';});
+window.addEventListener('appinstalled',function(){_pwaPrompt=null;var t=document.getElementById('more-install');if(t)t.style.display='none';try{T('Stashlo POS installed','success');}catch(e){}});
+function posInstall(){
+  if(_pwaPrompt){ _pwaPrompt.prompt(); _pwaPrompt.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){try{T('Installing Stashlo POS\u2026','success');}catch(e){}} _pwaPrompt=null; }); return; }
+  // already installed, or browser gives no prompt (iOS/Safari) \u2014 show guidance
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100075;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;max-width:420px;width:100%;border-radius:18px;padding:20px;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:10px">\u2b07\ufe0f Install Stashlo POS</div><div style="font-size:14px;color:#475569;line-height:1.6">To put the till on this computer as an app:<br><br><b>On a PC (Chrome or Edge):</b> click the install icon \u229e in the address bar, or the \u22ee menu \u2192 \u201cInstall Stashlo POS\u201d. It opens in its own window and works offline.<br><br><b>On iPad/iPhone (Safari):</b> Share \u2192 \u201cAdd to Home Screen\u201d.</div><button onclick="this.closest(\'div\').parentNode.remove()" style="margin-top:16px;width:100%;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Got it</button>';
+  ov.appendChild(box);document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+}
+
+/* ================= BACK OFFICE ================= */
+var BO_TAB='po', SUPPLIERS=[], POS_LIST=[], STAFF=[], BO_DRAFT=null;
+function boTab(t){BO_TAB=t;['po','sup','staff'].forEach(function(x){var b=document.getElementById('bo-tab-'+x);if(b)b.classList.toggle('on',x===t);});boRender();}
+function loadBackOffice(){
+  if(!FEAT.back_office){T('Back office is switched off by Stashlo admin','error');switchTab('overview');return;}
+  document.getElementById('bo-body').innerHTML='<div style="color:var(--ink3);padding:20px 0">Loading\u2026</div>';
+  Promise.all([
+    get('suppliers','merchant_id=eq.'+MID+'&order=name.asc').catch(function(){return[];}),
+    get('purchase_orders','merchant_id=eq.'+MID+'&order=created_at.desc').catch(function(){return[];}),
+    get('staff','merchant_id=eq.'+MID+'&order=name.asc').catch(function(){return[];})
+  ]).then(function(r){SUPPLIERS=Array.isArray(r[0])?r[0]:[];POS_LIST=Array.isArray(r[1])?r[1]:[];STAFF=Array.isArray(r[2])?r[2]:[];boRender();});
+}
+function boRender(){var el=document.getElementById('bo-body');if(!el)return;
+  if(BO_TAB==='sup')return boRenderSup(el);
+  if(BO_TAB==='staff')return boRenderStaff(el);
+  return boRenderPO(el);
+}
+/* ---- Suppliers ---- */
+function boRenderSup(el){
+  el.innerHTML='<button class="sh-btn" style="margin-bottom:12px" onclick="boSupEdit()">+ Add supplier</button>'+
+    (SUPPLIERS.length?SUPPLIERS.map(function(x){return '<div style="background:var(--white);border:1px solid var(--bg2);border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:800">'+rtEsc(x.name)+'</div><button class="rt-ib" style="width:30px;height:30px" onclick="boSupEdit(\''+x.id+'\')">\u270f\ufe0f</button></div>'+((x.contact||x.phone||x.email)?'<div style="font-size:12px;color:var(--ink3);margin-top:4px">'+[x.contact,x.phone,x.email].filter(Boolean).map(rtEsc).join(' \u00b7 ')+'</div>':'')+'</div>';}).join(''):'<div style="color:var(--ink3);padding:14px 0">No suppliers yet. Add the people you buy stock from.</div>');
+}
+function boSupEdit(id){
+  var x=id?SUPPLIERS.filter(function(s){return s.id===id})[0]:{};if(!x)return;
+  boModal((id?'Edit':'Add')+' supplier',[
+    ['name','Name',x.name||''],['contact','Contact person',x.contact||''],['phone','Phone',x.phone||''],['email','Email',x.email||''],['notes','Notes',x.notes||'']
+  ],function(v){
+    if(!v.name){T('Name needed','error');return false;}
+    var body={merchant_id:MID,name:v.name,contact:v.contact,phone:v.phone,email:v.email,notes:v.notes};
+    var p=id?pat('suppliers','id=eq.'+id+'&merchant_id=eq.'+MID,body):post('suppliers',body);
+    Promise.resolve(p).then(function(){T('Saved','success');loadBackOffice();}).catch(function(){T('Could not save','error');});
+    return true;
+  }, id?function(){boDelete('suppliers',id);}:null);
+}
+/* ---- Staff ---- */
+function boRenderStaff(el){
+  el.innerHTML='<div style="font-size:12px;color:var(--ink3);margin-bottom:10px">Give each person a 4-digit PIN. You can use it to see who did what on the till.</div><button class="sh-btn" style="margin-bottom:12px" onclick="boStaffEdit()">+ Add staff</button>'+
+   (STAFF.length?STAFF.map(function(x){return '<div style="background:var(--white);border:1px solid var(--bg2);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800">'+rtEsc(x.name)+(x.active===false?' <span style="font-size:11px;color:#b91c1c">(off)</span>':'')+'</div><div style="font-size:12px;color:var(--ink3)">'+rtEsc(x.role||'cashier')+' \u00b7 PIN '+rtEsc(x.pin||'\u2014')+'</div></div><button class="rt-ib" style="width:30px;height:30px" onclick="boStaffEdit(\''+x.id+'\')">\u270f\ufe0f</button></div>';}).join(''):'<div style="color:var(--ink3);padding:14px 0">No staff yet.</div>');
+}
+function boStaffEdit(id){
+  var x=id?STAFF.filter(function(s){return s.id===id})[0]:{};if(!x)return;
+  boModal((id?'Edit':'Add')+' staff',[
+    ['name','Name',x.name||''],['role','Role',x.role||'cashier'],['pin','4-digit PIN',x.pin||'']
+  ],function(v){
+    if(!v.name){T('Name needed','error');return false;}
+    if(v.pin&&!/^[0-9]{4}$/.test(v.pin)){T('PIN must be 4 digits','error');return false;}
+    var body={merchant_id:MID,name:v.name,role:v.role||'cashier',pin:v.pin||null};
+    var p=id?pat('staff','id=eq.'+id+'&merchant_id=eq.'+MID,body):post('staff',body);
+    Promise.resolve(p).then(function(){T('Saved','success');loadBackOffice();}).catch(function(){T('Could not save','error');});
+    return true;
+  }, id?function(){boDelete('staff',id);}:null);
+}
+/* ---- Purchase orders ---- */
+function boRenderPO(el){
+  el.innerHTML='<button class="sh-btn" style="margin-bottom:12px" onclick="boPONew()">+ New order</button>'+
+   (POS_LIST.length?POS_LIST.map(function(o){
+      var items=Array.isArray(o.lines)?o.lines:[];var badge=o.status==='received'?'#059669':o.status==='ordered'?'#d97706':'#64748b';
+      return '<div style="background:var(--white);border:1px solid var(--bg2);border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:800">'+rtEsc(o.supplier_name||'Order')+'</div><span style="font-size:11px;font-weight:800;color:#fff;background:'+badge+';border-radius:10px;padding:2px 8px">'+rtEsc(o.status||'draft')+'</span></div><div style="font-size:12px;color:var(--ink3);margin-top:4px">'+items.length+' items \u00b7 '+money(o.total)+'</div>'+(o.status!=='received'?'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="sh-btn" style="flex:1 1 auto;min-width:0" onclick="boPOReceive(\''+o.id+'\')">\u2713 Mark received (add to stock)</button><button class="rt-ib" style="width:34px;height:34px;flex:0 0 auto" onclick="boDelete(\'purchase_orders\',\''+o.id+'\')">\U0001f5d1</button></div>':'<div style="font-size:11px;color:var(--ink4);margin-top:6px">Stock updated \u2713</div>')+'</div>';
+   }).join(''):'<div style="color:var(--ink3);padding:14px 0">No purchase orders yet.</div>');
+}
+function boPONew(){
+  BO_DRAFT={supplier_id:null,supplier_name:'',lines:[]};
+  var sup=SUPPLIERS.length?'<select id="bo-po-sup" style="width:100%;padding:12px;border:2px solid var(--bg2);border-radius:12px;margin-bottom:10px"><option value="">\u2014 choose supplier \u2014</option>'+SUPPLIERS.map(function(s){return '<option value="'+s.id+'">'+rtEsc(s.name)+'</option>';}).join('')+'</select>':'<div style="font-size:12px;color:var(--ink3);margin-bottom:10px">Tip: add suppliers first for tidier records (optional).</div>';
+  var prods=(PRODUCTS||[]).filter(function(p){return p.active!==false;});
+  var rows=prods.map(function(p){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bg2)"><div style="flex:1"><div style="font-weight:700;font-size:14px">'+rtEsc(p.name)+'</div><div style="font-size:11px;color:var(--ink3)">in stock: '+(p.stock||0)+'</div></div><input type="number" min="0" value="0" data-pid="'+p.id+'" data-cost="'+(p.cost_price||0)+'" style="width:64px;padding:8px;border:2px solid var(--bg2);border-radius:10px;text-align:center" oninput="boPOTot()"></div>';}).join('');
+  boSheet('New purchase order', sup+'<div style="font-weight:800;margin:6px 0 4px">Quantities to order</div>'+(rows||'<div style="color:var(--ink3)">Add products first.</div>')+'<div id="bo-po-tot" style="font-weight:800;margin-top:10px">Total cost: \u00a30.00</div>', function(){
+    var lines=[];var tot=0;
+    document.querySelectorAll('#bo-sheet-body input[data-pid]').forEach(function(i){var q=parseInt(i.value||0);if(q>0){var c=parseFloat(i.getAttribute('data-cost'))||0;var p=(PRODUCTS||[]).filter(function(x){return x.id===i.getAttribute('data-pid')})[0]||{};lines.push({id:i.getAttribute('data-pid'),name:p.name,qty:q,cost:c});tot+=q*c;}});
+    if(!lines.length){T('Add at least one quantity','error');return false;}
+    var selEl=document.getElementById('bo-po-sup');var sid=selEl?selEl.value:'';var sname=sid?(SUPPLIERS.filter(function(s){return s.id===sid})[0]||{}).name:'';
+    post('purchase_orders',{merchant_id:MID,supplier_id:sid||null,supplier_name:sname||'Order',lines:lines,total:+tot.toFixed(2),status:'ordered'}).then(function(){T('Order created','success');loadBackOffice();}).catch(function(){T('Could not save','error');});
+    return true;
+  });
+}
+function boPOTot(){var tot=0;document.querySelectorAll('#bo-sheet-body input[data-pid]').forEach(function(i){var q=parseInt(i.value||0);if(q>0)tot+=q*(parseFloat(i.getAttribute('data-cost'))||0);});var e=document.getElementById('bo-po-tot');if(e)e.textContent='Total cost: '+money(tot);}
+function boPOReceive(id){
+  rpcMe('receive_purchase_order',{p_po:id}).then(function(res){
+    if(res&&res.ok){T('Received \u2014 stock updated for '+res.updated+' items','success');loadBackOffice();}
+    else T((res&&res.msg)||'Could not receive','error');
+  }).catch(function(e){T(e.message||'Could not receive','error');});
+}
+function boDelete(tbl,id){
+  if(!confirm('Delete this?'))return;
+  del(tbl,'id=eq.'+id+'&merchant_id=eq.'+MID).then(function(){T('Deleted','success');loadBackOffice();}).catch(function(){T('Could not delete','error');});
+}
+/* shared small modal + sheet + rpc */
+function rpcMe(fn,body){return fetch(SU+'/rest/v1/rpc/'+fn,{method:'POST',headers:H(),body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j;});});}
+function boModal(title,fields,onsave,ondelete){
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100070;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:var(--ink,#1e1b4b);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px;max-height:88vh;overflow-y:auto;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:14px">'+rtEsc(title)+'</div>'+fields.map(function(f){return '<div style="margin-bottom:10px"><label style="font-size:12px;font-weight:700;color:#475569">'+rtEsc(f[1])+'</label><input id="bm-'+f[0]+'" value="'+rtEsc(f[2])+'" style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:12px;margin-top:4px;box-sizing:border-box"></div>';}).join('')+'<div style="display:flex;gap:8px;margin-top:6px">'+(ondelete?'<button id="bm-del" style="padding:14px;border:none;background:#fee2e2;color:#b91c1c;border-radius:12px;font-weight:800">Delete</button>':'')+'<button id="bm-cancel" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">Cancel</button><button id="bm-save" style="flex:1;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Save</button></div>';
+  ov.appendChild(box);document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  box.querySelector('#bm-cancel').onclick=function(){ov.remove();};
+  if(ondelete)box.querySelector('#bm-del').onclick=function(){ov.remove();ondelete();};
+  box.querySelector('#bm-save').onclick=function(){var v={};fields.forEach(function(f){v[f[0]]=box.querySelector('#bm-'+f[0]).value.trim();});if(onsave(v)!==false)ov.remove();};
+}
+function boSheet(title,html,onsave){
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100070;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:var(--ink,#1e1b4b);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px;max-height:90vh;overflow-y:auto;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">'+rtEsc(title)+'</div><div id="bo-sheet-body">'+html+'</div><div style="display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;background:#fff;padding-top:8px"><button id="bs-cancel" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">Cancel</button><button id="bs-save" style="flex:1;padding:14px;border:none;background:#10b981;color:#fff;border-radius:12px;font-weight:800">Save order</button></div>';
+  ov.appendChild(box);document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  box.querySelector('#bs-cancel').onclick=function(){ov.remove();};
+  box.querySelector('#bs-save').onclick=function(){if(onsave()!==false)ov.remove();};
+}
+
 /* ================= STOCK ================= */
 function loadStock(){ if(!PRODUCTS||!PRODUCTS.length){ (typeof loadProducts==='function')&&loadProducts(); } setTimeout(renderStock,250); renderStock(); }
 function renderStock(){
@@ -6687,6 +6841,21 @@ function tblOpen(id){
   document.getElementById('rt-sheet').classList.add('on');renderTableSheet();
 }
 function tblClose(){tblSave(true);CUR_TABLE=null;document.getElementById('rt-sheet').classList.remove('on');loadTables();}
+function tblShowQR(){
+  if(!CUR_TABLE){T('Open a table first','error');return;}
+  var url='https://stashlo.com/#order='+encodeURIComponent(MID)+'~'+encodeURIComponent(CUR_TABLE.name);
+  function draw(){
+    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100095;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+    var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-sizing:border-box';
+    var qhtml='';try{var q=window.qrcode(0,'M');q.addData(url);q.make();qhtml=q.createImgTag(6,8);}catch(e){qhtml='<div style="font-size:13px;color:#b91c1c">QR unavailable</div>';}
+    box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:4px">Table '+rtEsc(CUR_TABLE.name)+'</div><div style="font-size:12px;color:#64748b;margin-bottom:12px">Print this and put it on the table. Customers scan to order.</div><div style="background:#fff;display:inline-block;padding:8px">'+qhtml+'</div><div style="display:flex;gap:8px;margin-top:16px"><button onclick="window.print()" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">\U0001f5a8\uFE0F Print</button><button id="tqr-close" style="flex:1;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Done</button></div>';
+    var im=box.querySelector('img');if(im)im.style.cssText='width:220px;height:220px';
+    ov.appendChild(box);document.body.appendChild(ov);
+    box.querySelector('#tqr-close').onclick=function(){ov.remove();};
+    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  }
+  if(window.qrcode)draw();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=draw;sc.onerror=function(){T('QR library unavailable','error');};document.head.appendChild(sc);}
+}
 function renderTableSheet(){
   var il=document.getElementById('rt-items');if(!il)return;
   var tot=TBL_BASKET.reduce(function(s,b){return s+b.price*b.qty;},0);

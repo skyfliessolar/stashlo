@@ -2,7 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<script>window.TS_SITEKEY="0x4AAAAAAHEnVy07vyjW-G5K";window._ts={};
+function tsRender(id){var el=document.getElementById(id);if(!window.turnstile||!el||el.dataset.r)return;el.dataset.r="1";try{turnstile.render("#"+id,{sitekey:TS_SITEKEY,callback:function(t){window._ts[id]=t;},"error-callback":function(){window._ts[id]="";},"expired-callback":function(){window._ts[id]="";}});}catch(e){}}
+function tsInit(ids){function go(){ids.forEach(tsRender);}if(window.turnstile&&window.turnstile.render){go();}else{var n=0,i=setInterval(function(){if(window.turnstile&&window.turnstile.render){clearInterval(i);go();}else if(++n>40){clearInterval(i);}},300);}}
+function tsTok(id){try{return window._ts[id]||(window.turnstile&&document.getElementById(id)?turnstile.getResponse("#"+id):"")||"";}catch(e){return "";}}
+document.addEventListener("DOMContentLoaded",function(){tsInit(["cf-ts-login","cf-ts-su","cf-ts-mlogin","cf-ts-mreg","cf-ts-alogin"]);});
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  try{document.querySelectorAll("input[type=password]").forEach(function(inp){
+    if(inp.dataset.eye)return; inp.dataset.eye="1";
+    var h=document.createElement("span"); h.style.cssText="position:relative;display:block";
+    inp.parentNode.insertBefore(h,inp); h.appendChild(inp);
+    try{inp.style.paddingRight="42px";}catch(e){}
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Show password"); b.textContent="\uD83D\uDC41";
+    b.style.cssText="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;padding:2px;line-height:1;opacity:.55;z-index:5;color:inherit";
+    h.appendChild(b);
+    b.onclick=function(){var s=inp.type==="password";inp.type=s?"text":"password";b.style.opacity=s?"1":"0.55";b.setAttribute("aria-label",s?"Hide password":"Show password");};
+  });}catch(e){}
+});
+</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1218,7 +1239,7 @@ body.nl #home-screen{background:linear-gradient(180deg,rgba(99,102,241,.06),tran
         <input id="ai-p" class="ai" type="password" placeholder="Password" autocomplete="current-password">
       </div>
       <div id="ai-err" class="err"></div>
-      <button class="ab" onclick="doLogin()">Sign in</button>
+      <div id="cf-ts-login" style="margin:6px 0"></div><button class="ab" onclick="doLogin()">Sign in</button>
       <p style="text-align:center;margin-top:10px;font-size:12px"><span onclick="custResetPw()" style="color:var(--purple);cursor:pointer;font-weight:600">Forgot password?</span></p>
       <div class="auth-switch">Don't have an account? <span onclick="showSU()">Sign up</span></div>
     </div>
@@ -1241,7 +1262,7 @@ body.nl #home-screen{background:linear-gradient(180deg,rgba(99,102,241,.06),tran
         <input id="su-ph" class="ai" type="tel" placeholder="+44...">
       </div>
       <div id="su-err" class="err"></div>
-      <button class="ab" onclick="doSignup()">Create account</button>
+      <div id="cf-ts-su" style="margin:6px 0"></div><button class="ab" onclick="doSignup()">Create account</button>
       <div style="font-size:11px;color:var(--sub);text-align:center;margin-top:10px;line-height:1.5">By creating an account you agree to our <a href="https://stashlo.com/terms.html" target="_blank" style="color:var(--purple);text-decoration:underline">Terms</a> and <a href="https://stashlo.com/privacy.html" target="_blank" style="color:var(--purple);text-decoration:underline">Privacy Policy</a>.</div>
       <div class="auth-switch">Already have an account? <span onclick="showSI()">Sign in</span></div>
     </div>
@@ -2197,6 +2218,81 @@ function post(t,d,c){return fetch(SU+'/rest/v1/'+t+(c?'?on_conflict='+c:''),{met
 function pat(t,q,d){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(d)}).then(function(r){return r.ok?r.json().then(function(rows){return {ok:true,rows:Array.isArray(rows)?rows:[]};}):r.json().then(function(e){return Promise.reject(e);});});}
 function del(t,q){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'DELETE',headers:H()})}
 function T(m,type){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
+function pcheck(code){return fetch(SU+'/rest/v1/rpc/check_promo',{method:'POST',headers:H(),body:JSON.stringify({p_code:code})}).then(function(r){return r.json();}).catch(function(){return null;});}
+
+/* ===== QR TABLE ORDERING (customer) ===== */
+try{var _m=(location.hash||'').match(/order=([^~&]+)~([^&]+)/);if(_m){window._QRREQ={mid:decodeURIComponent(_m[1]),table:decodeURIComponent(_m[2])};}}catch(e){}
+function qrRpc(fn,body){return fetch(SU+'/rest/v1/rpc/'+fn,{method:'POST',headers:H(),body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j;});});}
+var QRO={mid:null,table:null,shop:null,prods:[],basket:[]};
+function qrEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function qroMoney(n){return '\u00A3'+(parseFloat(n)||0).toFixed(2);}
+function openQROrder(){
+  var r=window._QRREQ; if(!r)return; window._QRREQ=null;
+  if(!FEAT.qr_ordering){T('Table ordering is not available right now','error');return;}
+  if(!TOK||!UID){T('Please sign in to order','error');return;}
+  QRO.mid=r.mid;QRO.table=r.table;QRO.basket=[];
+  var ov=document.getElementById('qrOrderOv');
+  if(!ov){ov=document.createElement('div');ov.id='qrOrderOv';ov.style.cssText='position:fixed;inset:0;z-index:100080;background:#0f172a;color:#fff;display:flex;flex-direction:column';document.body.appendChild(ov);}
+  ov.style.display='flex';
+  ov.innerHTML='<div style="padding:16px 16px calc(12px + env(safe-area-inset-top,0px));background:linear-gradient(135deg,#6d28d9,#4c1d95);display:flex;align-items:center;gap:10px"><button onclick="closeQROrder()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;width:38px;height:38px;font-size:20px;font-weight:800">\u00D7</button><div style="flex:1"><div id="qro-shop" style="font-weight:900;font-size:17px">Loading\u2026</div><div style="font-size:12px;opacity:.85">Table '+qrEsc(QRO.table)+'</div></div></div>'
+    +'<div id="qro-menu" style="flex:1;overflow-y:auto;padding:14px 14px 160px"><div style="text-align:center;padding:40px;opacity:.7">Loading menu\u2026</div></div>'
+    +'<div id="qro-foot" style="position:fixed;left:0;right:0;bottom:0;background:#111827;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.4)"><div id="qro-sum" style="font-size:13px;opacity:.85;margin-bottom:8px">No items yet</div><button id="qro-send" onclick="qroSend()" style="width:100%;padding:16px;border:none;border-radius:14px;background:#10b981;color:#fff;font-size:16px;font-weight:800;opacity:.5" disabled>Send order to kitchen</button></div>';
+  get('merchants','id=eq.'+encodeURIComponent(QRO.mid)).then(function(d){
+    var m=Array.isArray(d)&&d[0]?d[0]:null;
+    if(!m){document.getElementById('qro-shop').textContent='Shop not found';return;}
+    QRO.shop=m;document.getElementById('qro-shop').textContent=m.business_name||m.name||'Order';
+    return get('products','merchant_id=eq.'+encodeURIComponent(QRO.mid)+'&active=eq.true&order=created_at.asc');
+  }).then(function(p){ if(!p)return; QRO.prods=Array.isArray(p)?p:[]; qroRenderMenu(); }).catch(function(){document.getElementById('qro-menu').innerHTML='<div style="text-align:center;padding:40px;opacity:.7">Could not load the menu. Please try again.</div>';});
+}
+function closeQROrder(){var ov=document.getElementById('qrOrderOv');if(ov)ov.style.display='none';try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+function qroRenderMenu(){
+  var el=document.getElementById('qro-menu');if(!el)return;
+  if(!QRO.prods.length){el.innerHTML='<div style="text-align:center;padding:40px;opacity:.7">This shop has no items to order yet.</div>';return;}
+  el.innerHTML=QRO.prods.map(function(p,i){
+    return '<div style="display:flex;align-items:center;gap:12px;background:#1e293b;border-radius:14px;padding:12px;margin-bottom:10px"><div style="font-size:26px">'+qrEsc(p.emoji||'\uD83C\uDF7D\uFE0F')+'</div><div style="flex:1"><div style="font-weight:700">'+qrEsc(p.name)+'</div><div style="font-size:13px;opacity:.8">'+qroMoney(p.price)+(Array.isArray(p.modifiers)&&p.modifiers.length?' \u00B7 options':'')+'</div></div><button onclick="qroAdd('+i+')" style="background:#6d28d9;color:#fff;border:none;border-radius:10px;width:40px;height:40px;font-size:22px;font-weight:800">+</button></div>';
+  }).join('');
+}
+function qroAdd(i){
+  var p=QRO.prods[i];if(!p)return;
+  if(Array.isArray(p.modifiers)&&p.modifiers.length){qroPickMods(p,i);return;}
+  qroPush(i,[]);
+}
+function qroPickMods(p,i){
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100090;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px;max-height:80vh;overflow-y:auto;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:12px">'+qrEsc(p.name)+' \u2014 options</div>'+p.modifiers.map(function(m,k){return '<label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px"><input type="checkbox" data-k="'+k+'" style="width:22px;height:22px"><span style="flex:1">'+qrEsc(m.name)+'</span>'+(m.price?'<b>+'+qroMoney(m.price)+'</b>':'')+'</label>';}).join('')+'<div style="display:flex;gap:8px;margin-top:4px"><button id="qro-mc" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">Cancel</button><button id="qro-ma" style="flex:1;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Add</button></div>';
+  ov.appendChild(box);document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  box.querySelector('#qro-mc').onclick=function(){ov.remove();};
+  box.querySelector('#qro-ma').onclick=function(){var ch=[];box.querySelectorAll('input:checked').forEach(function(c){ch.push(+c.getAttribute('data-k'));});ov.remove();qroPush(i,ch);};
+}
+function qroPush(i,mods){
+  var p=QRO.prods[i];var modNames=(mods||[]).map(function(k){return p.modifiers[k].name;}).join(', ');
+  var key=p.id+'|'+(mods||[]).join(',');
+  var line=QRO.basket.filter(function(b){return b.key===key;})[0];
+  if(line)line.qty++;else QRO.basket.push({key:key,id:p.id,name:p.name,mods:mods||[],modNames:modNames,qty:1});
+  qroRenderFoot();T('Added '+p.name,'success');
+}
+function qroRenderFoot(){
+  var sum=document.getElementById('qro-sum'),btn=document.getElementById('qro-send');if(!sum)return;
+  var n=QRO.basket.reduce(function(s,b){return s+b.qty;},0);
+  if(!n){sum.textContent='No items yet';btn.disabled=true;btn.style.opacity='.5';return;}
+  sum.innerHTML=QRO.basket.map(function(b){return b.qty+'\u00D7 '+qrEsc(b.name)+(b.modNames?' <span style="opacity:.7">('+qrEsc(b.modNames)+')</span>':'');}).join('<br>');
+  btn.disabled=false;btn.style.opacity='1';btn.textContent='Send '+n+' item'+(n>1?'s':'')+' to kitchen';
+}
+function qroSend(){
+  if(!QRO.basket.length)return;
+  var btn=document.getElementById('qro-send');if(btn){btn.disabled=true;btn.style.opacity='.6';btn.textContent='Sending\u2026';}
+  var items=QRO.basket.map(function(b){return {id:b.id,qty:b.qty,mods:b.mods};});
+  qrRpc('place_qr_order',{p_merchant:QRO.mid,p_table:QRO.table,p_items:items}).then(function(res){
+    if(res&&res.ok){
+      var menu=document.getElementById('qro-menu');if(menu)menu.innerHTML='<div style="text-align:center;padding:60px 20px"><div style="font-size:54px">\u2705</div><div style="font-weight:900;font-size:20px;margin-top:10px">Order sent!</div><div style="opacity:.8;margin-top:6px">The kitchen has your order for table '+qrEsc(QRO.table)+'.</div><button onclick="QRO.basket=[];openQROrderAgain()" style="margin-top:20px;background:#6d28d9;color:#fff;border:none;border-radius:12px;padding:14px 22px;font-weight:800">Order more</button></div>';
+      var foot=document.getElementById('qro-foot');if(foot)foot.style.display='none';
+    } else { T((res&&res.msg)||'Could not place order','error'); if(btn){btn.disabled=false;btn.style.opacity='1';qroRenderFoot();} }
+  }).catch(function(e){T(e.message||'Could not place order','error');if(btn){btn.disabled=false;btn.style.opacity='1';qroRenderFoot();}});
+}
+function openQROrderAgain(){var foot=document.getElementById('qro-foot');if(foot)foot.style.display='block';QRO.basket=[];qroRenderFoot();qroRenderMenu();}
+
 function V(id){const e=document.getElementById(id);return e?e.value.trim():''}
 function txt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 function omo(id){const e=document.getElementById(id);if(e)e.classList.add('on')}
@@ -2504,10 +2600,10 @@ function doLogout(){localStorage.removeItem('sl_s');location.reload()}
 function custResetPw(){
   const email=V('ai-e');
   if(!email){sErr('ai-err','Enter your email first, then tap Forgot password');return}
-  fetch(SU+'/auth/v1/recover',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email})})
+  fetch(SU+'/auth/v1/recover',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,gotrue_meta_security:{captcha_token:tsTok("cf-ts-login")}})})
   .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(r.status===429?'Please wait a minute, then try again.':(d.msg||'Could not send the reset email'))})}).then(()=>sErr('ai-err','\u2705 If '+email+' has an account, a reset email is on its way. Check spam too.')).catch(x=>sErr('ai-err',x.message||'Could not send reset email'));
 }
-function showSU(){document.getElementById('auth-login').style.display='none';document.getElementById('auth-su').style.display='block'}
+function showSU(){document.getElementById('auth-login').style.display='none';document.getElementById('auth-su').style.display='block';tsInit(["cf-ts-su"])}
 function showSI(){document.getElementById('auth-login').style.display='block';document.getElementById('auth-su').style.display='none'}
 
 // ===== AUTH =====
@@ -2515,7 +2611,7 @@ function doLogin(){
   const e=V('ai-e'),p=document.getElementById('ai-p').value;
   if(!e||!p){sErr('ai-err','Enter email and password');return}
   const b=document.querySelector('#auth-login .ab');b.textContent='Signing in…';b.disabled=true;
-  fetch(SU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})})
+  fetch(SU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,gotrue_meta_security:{captcha_token:tsTok("cf-ts-login")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent='Sign in';b.disabled=false;
     if(!d.access_token){sErr('ai-err',d.error_code==='invalid_credentials'?'Wrong email or password':d.error_description||'Sign in failed');return}
@@ -2528,7 +2624,7 @@ function doSignup(){
   const name=V('su-n'),email=V('su-e'),pw=document.getElementById('su-p').value,phone=V('su-ph');
   if(!name||!email||pw.length<6){sErr('su-err','All fields required (password 6+ chars)');return}
   const b=document.querySelector('#auth-su .ab');b.textContent='Creating…';b.disabled=true;
-  fetch(SU+'/auth/v1/signup',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,data:{name}})})
+  fetch(SU+'/auth/v1/signup',{method:'POST',headers:{'apikey':SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,data:{name},gotrue_meta_security:{captcha_token:tsTok("cf-ts-su")}})})
   .then(r=>r.json()).then(d=>{
     b.textContent='Create account';b.disabled=false;
     if(d.access_token&&d.user){
@@ -2549,6 +2645,7 @@ function boot(){
   loadTheme3D();loadProf();loadCards();loadOrders();buildBrands();loadStashloProd();buildStoreCategories();loadPaymentCards();
   setTimeout(checkOfferPopup,1200);setTimeout(checkNearbyCard,4000);setTimeout(function(){_getSettings().then(function(){checkBirthday();});},2500);
   setTimeout(function(){loadInbox();startGPS();loadMyRewards();try{startGeofence();}catch(e){}},2000);
+  if(window._QRREQ){_getSettings().then(function(){try{openQROrder();}catch(e){}});}
   // When the app regains focus after a notification tap, show the pending card popup.
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden && window._pendingGeoCard){
@@ -3523,7 +3620,7 @@ var O_PROMO=null;   // {code, off}  applied checkout promo
 var O_WELCOME=0;    // welcome-offer £
 var APP_SET=null;
 /* Features (admin on/off) for the customer app */
-window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true,qr_ordering:false};
 function applyCustFeatures(){
   try{var v=APP_SET&&APP_SET.features?JSON.parse(APP_SET.features):{};window.FEAT=Object.assign(window.FEAT,v);}catch(e){}
   try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}
@@ -3562,8 +3659,8 @@ function applyOrderPromo(){
   O_PROMO=null;
   if(!code){if(msg)msg.textContent='';recalcOrderTotal();return;}
   if(msg)msg.textContent='Checking…';
-  get('promo_codes','code=eq.'+encodeURIComponent(code)+'&active=eq.true').then(function(d){
-    var pc=Array.isArray(d)&&d[0];
+  pcheck(code).then(function(d){
+    var pc=(d&&d.code)?d:null; if(pc&&pc.active===false)pc=null;
     function bad(t){if(msg)msg.innerHTML='<span style="color:var(--red)">'+t+'</span>';recalcOrderTotal();}
     if(!pc)return bad('Invalid or inactive code');
     if(pc.expires_at&&Date.now()>pc.expires_at)return bad('Code expired');
@@ -4048,8 +4145,8 @@ function loadOrderChat(orderId,silent){
     const isNew=msgs.length>CHAT_CNT;CHAT_CNT=msgs.length;
     el.innerHTML=msgs.length?msgs.map(m=>`<div style="display:flex;flex-direction:${m.sender_role==='customer'?'row-reverse':'row'};gap:8px;margin-bottom:4px">
       <div class="bubble ${m.sender_role==='customer'?'bubble-me':m.sender_role==='admin'?'bubble-admin':'bubble-them'}">
-        <div>${(m.message||'').replace(/</g,'\u003c')}</div>
-        <div class="bubble-time">${m.sender_name||m.sender_role} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):''}</div>
+        <div>${(m.message||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+        <div class="bubble-time">${(m.sender_name||m.sender_role||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')} · ${m.created_at?new Date(m.created_at).toLocaleTimeString().slice(0,5):''}</div>
       </div></div>`).join(''):'<div class="empty"><i>💬</i><p>No messages yet. Start the conversation!</p></div>';
     if(wasAtBottom||isNew)el.scrollTop=el.scrollHeight;
   }).catch(()=>{if(!silent)el.innerHTML='<div style="text-align:center;color:var(--red);padding:20px">Could not load messages</div>';});
@@ -4331,7 +4428,7 @@ function loadSupportChat(){
     const wasAtBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
     el.innerHTML=m.length?m.map(x=>`<div style="display:flex;flex-direction:${x.sender_role==='customer'?'row-reverse':'row'};gap:8px;margin-bottom:4px">
       <div class="bubble ${x.sender_role==='customer'?'bubble-me':x.sender_role==='admin'?'bubble-admin':x.sender_role==='ai'?'bubble-ai':'bubble-them'}">
-        <div>${(x.message||'').replace(/</g,'\u003c')}</div>
+        <div>${(x.message||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
         <div class="bubble-time">${x.sender_role==='admin'?'Support Agent':x.sender_role==='ai'?'Stashlo AI':'You'} · ${x.created_at?new Date(x.created_at).toLocaleTimeString().slice(0,5):''}</div>
       </div></div>`).join(''):'<div class="empty" style="margin:20px 0"><i>💬</i><p>Welcome! How can we help?</p></div>';
     if(wasAtBottom)el.scrollTop=el.scrollHeight;
@@ -5416,8 +5513,8 @@ function _promoCore(code, statusEl, inputEl){
   if(!code){ say('Enter a promo code'); return; }
   if(!UID){ say('Sign in first'); return; }
   if(statusEl) statusEl.textContent='⏳ Checking…';
-  get('promo_codes','code=eq.'+encodeURIComponent(code)+'&limit=1').then(function(d){
-    var pc=Array.isArray(d)&&d[0];
+  pcheck(code).then(function(d){
+    var pc=(d&&d.code)?d:null;
     if(!pc) return say('❌ Code not recognised');
     if(pc.active===false) return say('❌ This code is switched off');
     if(pc.expires_at && Date.now()>Number(pc.expires_at)) return say('⌛ This code has expired');
