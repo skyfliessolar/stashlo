@@ -4309,8 +4309,8 @@ function commAdd(){var g=function(i){return document.getElementById(i).value.tri
 <div id="feat-msg" role="status" style="font-size:13px;font-weight:700;margin-top:10px"></div>
 </div></div></div>
 <script>
-var FEAT_DEFS=[['cctv','📷 Shop cameras (CCTV)','Shops can add and watch their own camera feeds'],['stock','🏷️ Stock sheet','Stock levels, low-stock alerts, import/export'],['restaurant','🍽️ Restaurant pack','Tables, kitchen display and item options — for cafes, pubs, restaurants'],['new_look','✨ New look','A fresher design across the apps'],['chat','💬 People chat & calls','Customers message, voice and video call'],['causes','❤️ Community causes','Customers see and suggest good causes']];
-var FEATURES={cctv:false,new_look:false,chat:true,causes:true,stock:true,restaurant:false};
+var FEAT_DEFS=[['cctv','📷 Shop cameras (CCTV)','Shops can add and watch their own camera feeds'],['stock','🏷️ Stock sheet','Stock levels, low-stock alerts, import/export'],['restaurant','🍽️ Restaurant pack','Tables, kitchen display and item options — for cafes, pubs, restaurants'],['new_look','✨ New look','A fresher design across the apps'],['chat','💬 People chat & calls','Customers message, voice and video call'],['causes','❤️ Community causes','Customers see and suggest good causes'],['qr_ordering','📱 QR table ordering','Customers scan a table QR code to order from their phone — needs Restaurant pack on']];
+var FEATURES={cctv:false,new_look:false,chat:true,causes:true,stock:true,restaurant:false,qr_ordering:false};
 function openFeatures(){openModal('featModal');document.getElementById('feat-msg').textContent='';loadFeatureFlags();}
 function loadFeatureFlags(){
   sget('app_settings','key=eq.features').then(function(d){

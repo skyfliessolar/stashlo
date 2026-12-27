@@ -2197,6 +2197,80 @@ function post(t,d,c){return fetch(SU+'/rest/v1/'+t+(c?'?on_conflict='+c:''),{met
 function pat(t,q,d){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'PATCH',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(d)}).then(function(r){return r.ok?r.json().then(function(rows){return {ok:true,rows:Array.isArray(rows)?rows:[]};}):r.json().then(function(e){return Promise.reject(e);});});}
 function del(t,q){return fetch(SU+'/rest/v1/'+t+'?'+q,{method:'DELETE',headers:H()})}
 function T(m,type){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800)}
+
+/* ===== QR TABLE ORDERING (customer) ===== */
+try{var _m=(location.hash||'').match(/order=([^~&]+)~([^&]+)/);if(_m){window._QRREQ={mid:decodeURIComponent(_m[1]),table:decodeURIComponent(_m[2])};}}catch(e){}
+function qrRpc(fn,body){return fetch(SU+'/rest/v1/rpc/'+fn,{method:'POST',headers:H(),body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j;});});}
+var QRO={mid:null,table:null,shop:null,prods:[],basket:[]};
+function qrEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function qroMoney(n){return '\u00A3'+(parseFloat(n)||0).toFixed(2);}
+function openQROrder(){
+  var r=window._QRREQ; if(!r)return; window._QRREQ=null;
+  if(!FEAT.qr_ordering){T('Table ordering is not available right now','error');return;}
+  if(!TOK||!UID){T('Please sign in to order','error');return;}
+  QRO.mid=r.mid;QRO.table=r.table;QRO.basket=[];
+  var ov=document.getElementById('qrOrderOv');
+  if(!ov){ov=document.createElement('div');ov.id='qrOrderOv';ov.style.cssText='position:fixed;inset:0;z-index:100080;background:#0f172a;color:#fff;display:flex;flex-direction:column';document.body.appendChild(ov);}
+  ov.style.display='flex';
+  ov.innerHTML='<div style="padding:16px 16px calc(12px + env(safe-area-inset-top,0px));background:linear-gradient(135deg,#6d28d9,#4c1d95);display:flex;align-items:center;gap:10px"><button onclick="closeQROrder()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;width:38px;height:38px;font-size:20px;font-weight:800">\u00D7</button><div style="flex:1"><div id="qro-shop" style="font-weight:900;font-size:17px">Loading\u2026</div><div style="font-size:12px;opacity:.85">Table '+qrEsc(QRO.table)+'</div></div></div>'
+    +'<div id="qro-menu" style="flex:1;overflow-y:auto;padding:14px 14px 160px"><div style="text-align:center;padding:40px;opacity:.7">Loading menu\u2026</div></div>'
+    +'<div id="qro-foot" style="position:fixed;left:0;right:0;bottom:0;background:#111827;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.4)"><div id="qro-sum" style="font-size:13px;opacity:.85;margin-bottom:8px">No items yet</div><button id="qro-send" onclick="qroSend()" style="width:100%;padding:16px;border:none;border-radius:14px;background:#10b981;color:#fff;font-size:16px;font-weight:800;opacity:.5" disabled>Send order to kitchen</button></div>';
+  get('merchants','id=eq.'+encodeURIComponent(QRO.mid)).then(function(d){
+    var m=Array.isArray(d)&&d[0]?d[0]:null;
+    if(!m){document.getElementById('qro-shop').textContent='Shop not found';return;}
+    QRO.shop=m;document.getElementById('qro-shop').textContent=m.business_name||m.name||'Order';
+    return get('products','merchant_id=eq.'+encodeURIComponent(QRO.mid)+'&active=eq.true&order=created_at.asc');
+  }).then(function(p){ if(!p)return; QRO.prods=Array.isArray(p)?p:[]; qroRenderMenu(); }).catch(function(){document.getElementById('qro-menu').innerHTML='<div style="text-align:center;padding:40px;opacity:.7">Could not load the menu. Please try again.</div>';});
+}
+function closeQROrder(){var ov=document.getElementById('qrOrderOv');if(ov)ov.style.display='none';try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+function qroRenderMenu(){
+  var el=document.getElementById('qro-menu');if(!el)return;
+  if(!QRO.prods.length){el.innerHTML='<div style="text-align:center;padding:40px;opacity:.7">This shop has no items to order yet.</div>';return;}
+  el.innerHTML=QRO.prods.map(function(p,i){
+    return '<div style="display:flex;align-items:center;gap:12px;background:#1e293b;border-radius:14px;padding:12px;margin-bottom:10px"><div style="font-size:26px">'+qrEsc(p.emoji||'\uD83C\uDF7D\uFE0F')+'</div><div style="flex:1"><div style="font-weight:700">'+qrEsc(p.name)+'</div><div style="font-size:13px;opacity:.8">'+qroMoney(p.price)+(Array.isArray(p.modifiers)&&p.modifiers.length?' \u00B7 options':'')+'</div></div><button onclick="qroAdd('+i+')" style="background:#6d28d9;color:#fff;border:none;border-radius:10px;width:40px;height:40px;font-size:22px;font-weight:800">+</button></div>';
+  }).join('');
+}
+function qroAdd(i){
+  var p=QRO.prods[i];if(!p)return;
+  if(Array.isArray(p.modifiers)&&p.modifiers.length){qroPickMods(p,i);return;}
+  qroPush(i,[]);
+}
+function qroPickMods(p,i){
+  var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100090;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center';
+  var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px;max-height:80vh;overflow-y:auto;box-sizing:border-box';
+  box.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:12px">'+qrEsc(p.name)+' \u2014 options</div>'+p.modifiers.map(function(m,k){return '<label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px"><input type="checkbox" data-k="'+k+'" style="width:22px;height:22px"><span style="flex:1">'+qrEsc(m.name)+'</span>'+(m.price?'<b>+'+qroMoney(m.price)+'</b>':'')+'</label>';}).join('')+'<div style="display:flex;gap:8px;margin-top:4px"><button id="qro-mc" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">Cancel</button><button id="qro-ma" style="flex:1;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Add</button></div>';
+  ov.appendChild(box);document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  box.querySelector('#qro-mc').onclick=function(){ov.remove();};
+  box.querySelector('#qro-ma').onclick=function(){var ch=[];box.querySelectorAll('input:checked').forEach(function(c){ch.push(+c.getAttribute('data-k'));});ov.remove();qroPush(i,ch);};
+}
+function qroPush(i,mods){
+  var p=QRO.prods[i];var modNames=(mods||[]).map(function(k){return p.modifiers[k].name;}).join(', ');
+  var key=p.id+'|'+(mods||[]).join(',');
+  var line=QRO.basket.filter(function(b){return b.key===key;})[0];
+  if(line)line.qty++;else QRO.basket.push({key:key,id:p.id,name:p.name,mods:mods||[],modNames:modNames,qty:1});
+  qroRenderFoot();T('Added '+p.name,'success');
+}
+function qroRenderFoot(){
+  var sum=document.getElementById('qro-sum'),btn=document.getElementById('qro-send');if(!sum)return;
+  var n=QRO.basket.reduce(function(s,b){return s+b.qty;},0);
+  if(!n){sum.textContent='No items yet';btn.disabled=true;btn.style.opacity='.5';return;}
+  sum.innerHTML=QRO.basket.map(function(b){return b.qty+'\u00D7 '+qrEsc(b.name)+(b.modNames?' <span style="opacity:.7">('+qrEsc(b.modNames)+')</span>':'');}).join('<br>');
+  btn.disabled=false;btn.style.opacity='1';btn.textContent='Send '+n+' item'+(n>1?'s':'')+' to kitchen';
+}
+function qroSend(){
+  if(!QRO.basket.length)return;
+  var btn=document.getElementById('qro-send');if(btn){btn.disabled=true;btn.style.opacity='.6';btn.textContent='Sending\u2026';}
+  var items=QRO.basket.map(function(b){return {id:b.id,qty:b.qty,mods:b.mods};});
+  qrRpc('place_qr_order',{p_merchant:QRO.mid,p_table:QRO.table,p_items:items}).then(function(res){
+    if(res&&res.ok){
+      var menu=document.getElementById('qro-menu');if(menu)menu.innerHTML='<div style="text-align:center;padding:60px 20px"><div style="font-size:54px">\u2705</div><div style="font-weight:900;font-size:20px;margin-top:10px">Order sent!</div><div style="opacity:.8;margin-top:6px">The kitchen has your order for table '+qrEsc(QRO.table)+'.</div><button onclick="QRO.basket=[];openQROrderAgain()" style="margin-top:20px;background:#6d28d9;color:#fff;border:none;border-radius:12px;padding:14px 22px;font-weight:800">Order more</button></div>';
+      var foot=document.getElementById('qro-foot');if(foot)foot.style.display='none';
+    } else { T((res&&res.msg)||'Could not place order','error'); if(btn){btn.disabled=false;btn.style.opacity='1';qroRenderFoot();} }
+  }).catch(function(e){T(e.message||'Could not place order','error');if(btn){btn.disabled=false;btn.style.opacity='1';qroRenderFoot();}});
+}
+function openQROrderAgain(){var foot=document.getElementById('qro-foot');if(foot)foot.style.display='block';QRO.basket=[];qroRenderFoot();qroRenderMenu();}
+
 function V(id){const e=document.getElementById(id);return e?e.value.trim():''}
 function txt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 function omo(id){const e=document.getElementById(id);if(e)e.classList.add('on')}
@@ -2549,6 +2623,7 @@ function boot(){
   loadTheme3D();loadProf();loadCards();loadOrders();buildBrands();loadStashloProd();buildStoreCategories();loadPaymentCards();
   setTimeout(checkOfferPopup,1200);setTimeout(checkNearbyCard,4000);setTimeout(function(){_getSettings().then(function(){checkBirthday();});},2500);
   setTimeout(function(){loadInbox();startGPS();loadMyRewards();try{startGeofence();}catch(e){}},2000);
+  if(window._QRREQ){_getSettings().then(function(){try{openQROrder();}catch(e){}});}
   // When the app regains focus after a notification tap, show the pending card popup.
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden && window._pendingGeoCard){
@@ -3523,7 +3598,7 @@ var O_PROMO=null;   // {code, off}  applied checkout promo
 var O_WELCOME=0;    // welcome-offer £
 var APP_SET=null;
 /* Features (admin on/off) for the customer app */
-window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true};
+window.FEAT={cctv:false,new_look:false,chat:true,causes:true,stock:true,qr_ordering:false};
 function applyCustFeatures(){
   try{var v=APP_SET&&APP_SET.features?JSON.parse(APP_SET.features):{};window.FEAT=Object.assign(window.FEAT,v);}catch(e){}
   try{document.body.classList.toggle('nl',!!FEAT.new_look);}catch(e){}

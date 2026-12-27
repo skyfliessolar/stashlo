@@ -953,7 +953,7 @@ body.nl .btn-p,body.nl .auth-btn{background:linear-gradient(135deg,#6366F1,#8B5C
   <div id="kt-list" style="padding:0 16px 24px"></div>
 </div>
 <div class="rt-sheet" id="rt-sheet" role="dialog" aria-label="Table order">
-  <div class="rt-top"><button class="rt-ib" onclick="tblClose()" aria-label="Back">←</button><div style="flex:1"><div id="rt-name" style="font-weight:900;font-size:17px"></div><div id="rt-sub" style="font-size:12px;color:var(--ink3)"></div></div><button class="rt-ib" onclick="tblDeleteTable()" aria-label="Delete table">🗑</button></div>
+  <div class="rt-top"><button class="rt-ib" onclick="tblClose()" aria-label="Back">←</button><div style="flex:1"><div id="rt-name" style="font-weight:900;font-size:17px"></div><div id="rt-sub" style="font-size:12px;color:var(--ink3)"></div></div><button class="rt-ib" onclick="tblShowQR()" aria-label="Show table QR" title="Show table QR">📱</button><button class="rt-ib" onclick="tblDeleteTable()" aria-label="Delete table">🗑</button></div>
   <div class="rt-body"><div id="rt-items"></div>
     <div style="font-weight:800;margin:14px 0 6px;font-size:14px">Add items</div>
     <div id="rt-pg" class="rt-pg"></div>
@@ -6687,6 +6687,21 @@ function tblOpen(id){
   document.getElementById('rt-sheet').classList.add('on');renderTableSheet();
 }
 function tblClose(){tblSave(true);CUR_TABLE=null;document.getElementById('rt-sheet').classList.remove('on');loadTables();}
+function tblShowQR(){
+  if(!CUR_TABLE){T('Open a table first','error');return;}
+  var url='https://stashlo.com/#order='+encodeURIComponent(MID)+'~'+encodeURIComponent(CUR_TABLE.name);
+  function draw(){
+    var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:100095;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+    var box=document.createElement('div');box.style.cssText='background:#fff;color:#1e1b4b;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-sizing:border-box';
+    var qhtml='';try{var q=window.qrcode(0,'M');q.addData(url);q.make();qhtml=q.createImgTag(6,8);}catch(e){qhtml='<div style="font-size:13px;color:#b91c1c">QR unavailable</div>';}
+    box.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:4px">Table '+rtEsc(CUR_TABLE.name)+'</div><div style="font-size:12px;color:#64748b;margin-bottom:12px">Print this and put it on the table. Customers scan to order.</div><div style="background:#fff;display:inline-block;padding:8px">'+qhtml+'</div><div style="display:flex;gap:8px;margin-top:16px"><button onclick="window.print()" style="flex:1;padding:14px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;font-weight:700">\U0001f5a8\uFE0F Print</button><button id="tqr-close" style="flex:1;padding:14px;border:none;background:#6d28d9;color:#fff;border-radius:12px;font-weight:800">Done</button></div>';
+    var im=box.querySelector('img');if(im)im.style.cssText='width:220px;height:220px';
+    ov.appendChild(box);document.body.appendChild(ov);
+    box.querySelector('#tqr-close').onclick=function(){ov.remove();};
+    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  }
+  if(window.qrcode)draw();else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=draw;sc.onerror=function(){T('QR library unavailable','error');};document.head.appendChild(sc);}
+}
 function renderTableSheet(){
   var il=document.getElementById('rt-items');if(!il)return;
   var tot=TBL_BASKET.reduce(function(s,b){return s+b.price*b.qty;},0);
